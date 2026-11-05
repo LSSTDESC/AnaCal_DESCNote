@@ -26,7 +26,13 @@ Software: **AnaCal v0.8.2**, **xlens v0.8.2**.
 | diagnostics2 | `u/xiangchl/anacal-v0/diagnostics2` | 820 × (meanshear, hist), full cuts — [null tests](null_tests.md), [histograms](histograms.md) |
 | sim | `u/xiangchl/anacal-v0/sim_flagship` | 73,454 patch catalogs over 757 tracts — [sim.md](sim.md) |
 | sim merge | `u/xiangchl/anacal-v0/sim_flagship_merged` | 757 tract catalogs, **129.87 M objects**, 144 columns, 99 GB — same schema as `merge` |
+| sim systematics (deep) | `u/xiangchl/anacal-v1/systematics_deep_fields` | 3,501 patches over the 43 deep-field tracts (ECDFS 13, EDFS 20, COSMOS 10); v1 config, noise correlation on |
+| sim (deep) | `u/xiangchl/anacal-v0/sim_flagship_deep_fields` | 3,351 patch catalogs over 43 tracts |
+| sim merge (deep) | `u/xiangchl/anacal-v0/sim_flagship_merged_deep_fields` | 43 tract catalogs, **8.79 M objects**, 144 columns, 6.5 GB — same schema as `merge` |
 | sim vs obs | `u/xiangchl/anacal-v0/sim_obs_compare` | 635 tracts (sim ∩ obs) × binned sim/obs histograms |
+
+Deep-field sims use the wide sim's code and saved configs (AnaCal `2472d0f`,
+xlens `52f18f5`; systematics xlens `06fc44d` + `e82a0a3`)
 
 Pipelines in `pipelines/`. Band weights are FIXED survey-wide (r 0.2735, i
 0.5373, z 0.1892 — the HSC values (need to update)); detection is the r,i,z
