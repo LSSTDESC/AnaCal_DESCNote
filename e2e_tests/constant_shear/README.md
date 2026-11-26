@@ -48,20 +48,19 @@ input shear gives a second additive bias.
 ## Result
 
 Each sign has 5625 detections and 4757 merged galaxies (the other 868 are
-off the tract or in the edge margin); 4489 galaxies are
-measured in both signs and enter the estimate. r, i and z are combined by
-the merge.
+off the tract or in the edge margin); 4489 galaxies are measured in both
+signs and enter the estimate. r, i and z are combined by the merge.
 
 | Quantity | Value |
 | --- | --- |
-| recovered g1, input −0.02 | −0.020004 |
-| recovered g1, input +0.02 | +0.020004 |
-| m | +2.0×10⁻⁴ |
-| c (g1) | +3.7×10⁻⁷ |
-| c (g2, no input shear) | +1.0×10⁻⁷ |
+| recovered g1, input −0.02 | −0.020003 |
+| recovered g1, input +0.02 | +0.020003 |
+| m | +1.7×10⁻⁴ |
+| c (g1) | −8.6×10⁻⁸ |
+| c (g2, no input shear) | −3.0×10⁻¹³ |
 
 Why only the common galaxies: the edge cut acts on the lensed positions,
 which the shear moves by up to about 40 pixels across the tract, so 268
 galaxies near the edge are kept in one sign and not in the other. Summing
 over all rows of each sign would leave those unpaired and give an apparent
-c of −2.8×10⁻⁵ that is not a measurement bias.
+additive bias of order 10⁻⁵ that is not a measurement bias.

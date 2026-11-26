@@ -71,23 +71,23 @@ All settings are in `config.yml`.
 
 | Radius (arcsec) | Galaxies | Truth | Per-bin response | Global response | TXPipe | TXPipe error | TXPipe vs truth |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 60–82 | 71 | 0.07275 | 0.07265 | 0.08047 | 0.07718 | 0.00471 | +6.1% |
-| 82–111 | 132 | 0.05898 | 0.05878 | 0.07119 | 0.07088 | 0.00345 | +20.2% |
-| 111–151 | 220 | 0.04712 | 0.04726 | 0.04789 | 0.04789 | 0.00268 | +1.6% |
-| 151–205 | 420 | 0.03673 | 0.03672 | 0.03507 | 0.03497 | 0.00193 | −4.8% |
-| 205–278 | 768 | 0.02750 | 0.02749 | 0.02774 | 0.02771 | 0.00143 | +0.8% |
-| 278–378 | 1440 | 0.01998 | 0.01998 | 0.01962 | 0.01960 | 0.00105 | −1.9% |
+| 60–82 | 71 | 0.07218 | 0.07205 | 0.07347 | 0.07252 | 0.00433 | +0.5% |
+| 82–111 | 132 | 0.05855 | 0.05849 | 0.05632 | 0.05614 | 0.00318 | −4.1% |
+| 111–151 | 220 | 0.04734 | 0.04731 | 0.04990 | 0.04995 | 0.00247 | +5.5% |
+| 151–205 | 420 | 0.03675 | 0.03673 | 0.03502 | 0.03489 | 0.00178 | −5.1% |
+| 205–278 | 768 | 0.02738 | 0.02738 | 0.02667 | 0.02663 | 0.00132 | −2.7% |
+| 278–378 | 1440 | 0.01994 | 0.01994 | 0.02003 | 0.02000 | 0.00096 | +0.3% |
 
 TXPipe divides every galaxy by one response for the whole sample
-(R = 0.1339), while the per-galaxy response varies strongly with
+(R = 0.1313), while the per-galaxy response varies strongly with
 brightness and size. A bin of 71–1440 galaxies does not have the
-sample-average response, so its gamma_t scatters around the truth; the
-scatter has no consistent sign.
+sample-average response, so its gamma_t scatters around the truth by a few
+per cent; the scatter has no consistent sign.
 
-The "global response" column is sum(eT) / (N × 0.1339) recomputed from
+The "global response" column is sum(eT) / (N × 0.1313) recomputed from
 the merged catalog, i.e. TXPipe's estimator. TXPipe's numbers follow it to
-within 0.5% in five bins, which shows the ingest, the sign conventions and
-the binning are right. In the innermost bin they differ by 4%; that
+within 0.4% in five bins, which shows the ingest, the sign conventions and
+the binning are right. In the innermost bin they differ by 1.3%; that
 difference has not been tracked down. The "per-bin response" column is the
 estimator of `../measure_tangential_shear.py`.
 

@@ -42,6 +42,7 @@ from e2e_common import (  # noqa: E402
     PATCH_BORDER,
     PIXEL_SCALE,
     make_skymap,
+    select_galaxies,
     simulate_measure_merge,
     truth_detection,
 )
@@ -58,6 +59,7 @@ HALO = dict(mass=4e14, conc=3.8, z_lens=0.25, z_source=None)
 def run_one(skymap, seed, outdir, save_images):
     cconfig = CatalogHaloTaskConfig()
     cconfig.layout = "grid"
+    select_galaxies(cconfig)
     # the default extend_ratio (1.08) puts galaxies up to and beyond the
     # tract edge, so the edge cut of the measurement is exercised
     cconfig.mass = HALO["mass"]

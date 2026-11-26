@@ -186,10 +186,12 @@ def main():
         frac_err=[b["m_err"] for b in bins],
         cross=[b["delta_sigma_x"] for b in bins],
         cross_err=[b["delta_sigma_x_err"] for b in bins],
-        tangential_label="$\\Delta\\Sigma_T$\n[M$_\\odot$ pc$^{-2}$]",
-        cross_label="$\\Delta\\Sigma_\\times$\n[M$_\\odot$ pc$^{-2}$]",
-        title="NFW halo, sources at their true redshifts",
-        top_axis=(mpc_per_arcsec, "radius [Mpc]"),
+        tangential_label=r"$\Delta\Sigma_{\rm T}$  [$M_\odot\,{\rm pc}^{-2}$]",
+        frac_label=("$\\Delta\\Sigma_{\\rm T}/"
+                    "\\Delta\\Sigma_{\\rm T}^{\\rm true}-1$\n[$10^{-3}$]"),
+        cross_label=r"$\Delta\Sigma_\times$",
+        cross_unit=r"$M_\odot\,{\rm pc}^{-2}$",
+        top_axis=(mpc_per_arcsec, r"$R$ [Mpc]"),
     )
 
 

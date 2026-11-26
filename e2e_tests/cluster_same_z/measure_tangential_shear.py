@@ -134,9 +134,9 @@ def main():
         frac_err=[b["m_err"] for b in bins],
         cross=[b["gX"] for b in bins],
         cross_err=[b["gX_err"] for b in bins],
-        tangential_label=r"tangential shear $g_T$",
-        cross_label=r"cross shear $g_\times$",
-        title="NFW halo, all sources at z = 1",
+        tangential_label=r"$g_{\rm T}$",
+        frac_label="$g_{\\rm T}/g_{\\rm T}^{\\rm true}-1$\n[$10^{-3}$]",
+        cross_label=r"$g_\times$",
     )
 
 

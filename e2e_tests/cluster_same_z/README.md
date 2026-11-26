@@ -81,23 +81,23 @@ none is visible it is smaller than the point.
 4761 galaxies are merged, out of 5625 detections; the other 864 are off
 the tract or in the edge margin.
 
-| Radius (arcsec) | Galaxies | True gT | Measured gT | m | m error |
-| --- | --- | --- | --- | --- | --- |
-| 60–83 | 71 | 0.07275 | 0.07265 | −1.4×10⁻³ | 2.2×10⁻⁴ |
-| 83–114 | 140 | 0.05865 | 0.05846 | −3.3×10⁻³ | 2.3×10⁻³ |
-| 114–157 | 251 | 0.04604 | 0.04616 | +2.4×10⁻³ | 3.4×10⁻³ |
-| 157–215 | 469 | 0.03534 | 0.03533 | −3.8×10⁻⁴ | 2.4×10⁻⁵ |
-| 215–297 | 912 | 0.02601 | 0.02600 | −2.0×10⁻⁴ | 8.9×10⁻⁶ |
-| 297–408 | 1710 | 0.01853 | 0.01853 | −1.1×10⁻⁴ | 3.4×10⁻⁶ |
-| all | 3553 | 0.02772 | 0.02772 | −2.7×10⁻⁴ | 4.7×10⁻⁴ |
+| Radius (arcsec) | Galaxies | True gT | Measured gT | m | m error | gX |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60–83 | 71 | 0.07218 | 0.07205 | −1.7×10⁻³ | 2.3×10⁻⁴ | +7.5×10⁻⁹ |
+| 83–114 | 140 | 0.05834 | 0.05828 | −1.1×10⁻³ | 1.1×10⁻⁴ | −2.3×10⁻⁹ |
+| 114–157 | 251 | 0.04639 | 0.04636 | −6.0×10⁻⁴ | 4.7×10⁻⁵ | −4.0×10⁻¹¹ |
+| 157–215 | 469 | 0.03543 | 0.03542 | −4.1×10⁻⁴ | 2.4×10⁻⁵ | −2.2×10⁻⁸ |
+| 215–297 | 912 | 0.02592 | 0.02591 | −2.0×10⁻⁴ | 8.7×10⁻⁶ | −2.5×10⁻⁹ |
+| 297–408 | 1710 | 0.01845 | 0.01845 | −1.0×10⁻⁴ | 3.4×10⁻⁶ | +1.9×10⁻⁷ |
+| all | 3553 | 0.02718 | 0.02717 | −4.1×10⁻⁴ | 1.7×10⁻⁵ | +8.9×10⁻⁸ |
 
-The bias is small and negative and grows towards the centre, where the
-shear is largest: the response is linear in the shear, and the residual
-scales roughly as g². The cross shear is below 5×10⁻⁵ in every bin.
+The bias is small and negative and grows smoothly towards the centre,
+where the shear is largest: the response is linear in the shear, and the
+residual scales roughly as g². The cross shear is below 2×10⁻⁷ in every
+bin.
 
-The two bins between 83″ and 157″ have errors of 2–3×10⁻³, a hundred
-times those of the outer bins. They contain four neighbouring galaxies
-around pixel (2000, 2700), 110–135″ from the centre, with residuals a
-thousand times the median: a bright, extended galaxy there spills light
-onto its grid neighbours 12″ away. This is blending in the galaxy draw,
-not an effect of the edge cut.
+The galaxy cuts (disk semi-major half-light radius at most 2″, i fainter
+than 20; see the top-level README) matter for this smoothness. Without
+them a single i = 19.6 galaxy 3.8″ across, placed 122″ from the centre,
+spilled light onto its grid neighbours 12″ away and raised the errors of
+the two bins around it by a factor of 25–45.

@@ -29,6 +29,11 @@ PIXEL_SCALE = 0.2
 NPATCH = 3  # patches per tract side
 PATCH_BORDER = 40  # pixels, overlap between neighbouring patches
 TRUTH_ID = "truth_id"  # detection column: row number in the truth catalog
+# Input-galaxy cuts.  The tests are meant for ISOLATED galaxies on a
+# 12 arcsec grid; a bright galaxy several arcsec across spills light onto
+# its grid neighbours and corrupts their shapes.
+MAX_DISK_SEMI_MAJOR = 2.0  # arcsec; the half-light radius is never larger
+MIN_I_MAG = 20.0  # keep galaxies fainter than this in i
 
 
 class TableHandle:
@@ -62,6 +67,20 @@ def make_skymap(npix):
     skymap = DiscreteSkyMap(config=config)
     assert tuple(skymap[0].getNumPatches()) == (NPATCH, NPATCH)
     return skymap
+
+
+def select_galaxies(catalog_config):
+    """Keep only input galaxies small enough to stay isolated on the grid.
+
+    Uses the catalog task's own selection on input-catalog columns:
+    ``a_d``, the disk semi-major half-light radius (the catalog has no
+    half-light-radius column; hlr = sqrt(a_d * b_d) <= a_d, so this cut
+    also bounds hlr), and ``i_ab``, the i-band magnitude.  A limit is
+    needed on both sides of every column, hence the open ones.
+    """
+    catalog_config.select_observable = ["a_d", "i_ab"]
+    catalog_config.select_lower_limit = [-1.0, MIN_I_MAG]
+    catalog_config.select_upper_limit = [MAX_DISK_SEMI_MAJOR, 100.0]
 
 
 def sim_config():

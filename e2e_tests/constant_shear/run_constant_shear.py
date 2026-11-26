@@ -36,6 +36,7 @@ from e2e_common import (  # noqa: E402
     PATCH_BORDER,
     PIXEL_SCALE,
     make_skymap,
+    select_galaxies,
     simulate_measure_merge,
     truth_detection,
 )
@@ -53,6 +54,7 @@ def run_one(skymap, mode, target, seed, outdir, save_images):
     # truth catalog: grid layout, constant shear
     cconfig = CatalogShearTaskConfig()
     cconfig.layout = "grid"
+    select_galaxies(cconfig)
     # the default extend_ratio (1.08) puts galaxies up to and beyond the
     # tract edge, so the edge cut of the measurement is exercised
     cconfig.kappa_value = 0.0

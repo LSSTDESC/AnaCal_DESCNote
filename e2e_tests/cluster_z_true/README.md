@@ -20,7 +20,7 @@ is not run through TXPipe.
 | lens redshift | 0.25 |
 | source redshift | each galaxy's catalog redshift (`z_source` not fixed) |
 
-Galaxies at or below the lens redshift are not lensed. In this run 85 of
+Galaxies at or below the lens redshift are not lensed. In this run 91 of
 the 4761 merged galaxies are in that group.
 
 ## Scripts
@@ -86,19 +86,16 @@ none is visible it is smaller than the point.
 ΔΣ in M☉/pc². 4761 galaxies are merged, out of 5625 detections; the
 other 864 are off the tract or in the edge margin.
 
-| Radius (arcsec) | Radius (Mpc) | Sources | True ΔΣ | Measured ΔΣ | m | m error |
-| --- | --- | --- | --- | --- | --- | --- |
-| 60–83 | 0.24–0.33 | 71 | 211.51 | 211.12 | −1.8×10⁻³ | 3.0×10⁻⁴ |
-| 83–114 | 0.33–0.46 | 138 | 170.10 | 169.43 | −3.9×10⁻³ | 2.8×10⁻³ |
-| 114–157 | 0.46–0.63 | 246 | 133.63 | 133.93 | +2.3×10⁻³ | 3.4×10⁻³ |
-| 157–215 | 0.63–0.87 | 460 | 101.96 | 101.91 | −5.0×10⁻⁴ | 4.7×10⁻⁵ |
-| 215–297 | 0.87–1.20 | 895 | 75.02 | 75.00 | −2.6×10⁻⁴ | 1.2×10⁻⁵ |
-| 297–408 | 1.20–1.65 | 1686 | 53.21 | 53.20 | −1.4×10⁻⁴ | 4.5×10⁻⁶ |
-| all | 0.24–1.65 | 3496 | 79.56 | 79.53 | −4.2×10⁻⁴ | 4.8×10⁻⁴ |
+| Radius (arcsec) | Radius (Mpc) | Sources | True ΔΣ_T | Measured ΔΣ_T | m | m error | ΔΣ_× |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 60–83 | 0.24–0.33 | 70 | 210.75 | 210.33 | −2.0×10⁻³ | 3.0×10⁻⁴ | +1.4×10⁻⁶ |
+| 83–114 | 0.33–0.46 | 138 | 169.16 | 168.93 | −1.4×10⁻³ | 1.5×10⁻⁴ | −3.0×10⁻⁶ |
+| 114–157 | 0.46–0.63 | 248 | 133.56 | 133.46 | −7.6×10⁻⁴ | 6.4×10⁻⁵ | +7.0×10⁻⁶ |
+| 157–215 | 0.63–0.87 | 458 | 102.12 | 102.06 | −5.4×10⁻⁴ | 3.5×10⁻⁵ | −4.5×10⁻⁵ |
+| 215–297 | 0.87–1.20 | 894 | 74.78 | 74.76 | −2.7×10⁻⁴ | 1.2×10⁻⁵ | −1.4×10⁻⁶ |
+| 297–408 | 1.20–1.65 | 1675 | 53.09 | 53.08 | −1.4×10⁻⁴ | 4.5×10⁻⁶ | +1.7×10⁻⁴ |
+| all | 0.24–1.65 | 3483 | 79.22 | 79.17 | −5.4×10⁻⁴ | 2.5×10⁻⁵ | +7.6×10⁻⁵ |
 
 The pattern matches the fixed-redshift test: a small negative bias that
-grows towards the centre. The two bins between 83″ and 157″ are noisier
-for the same reason as there: a bright, extended galaxy near pixel
-(2000, 2700) spills light onto its grid neighbours (see
-[`../cluster_same_z`](../cluster_same_z/README.md)). The cross component
-is 0.2 M☉/pc² in the second bin and below 0.1 elsewhere.
+grows smoothly towards the centre. The cross component is below
+2×10⁻⁴ M☉/pc² in every bin, a few parts in a million of the signal.

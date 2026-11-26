@@ -8,9 +8,9 @@ merge steps as on real data, and check that the lensing signal can be recovered.
 
 | Folder | Lensing signal | Checks | Result |
 | --- | --- | --- | --- |
-| [`constant_shear/`](constant_shear/README.md) | constant shear, g1 = ±0.02 | multiplicative and additive bias m, c | m = +2.0×10⁻⁴ |
-| [`cluster_same_z/`](cluster_same_z/README.md) | NFW halo, all sources at z = 1 | tangential shear in radial bins | m = −2.7×10⁻⁴ ± 4.7×10⁻⁴ over 60–408″ |
-| [`cluster_z_true/`](cluster_z_true/README.md) | NFW halo, sources at their catalog redshifts | excess surface density ΔΣ in radial bins | m = −4.2×10⁻⁴ ± 4.8×10⁻⁴ over 60–408″ |
+| [`constant_shear/`](constant_shear/README.md) | constant shear, g1 = ±0.02 | multiplicative and additive bias m, c | m = +1.7×10⁻⁴ |
+| [`cluster_same_z/`](cluster_same_z/README.md) | NFW halo, all sources at z = 1 | tangential shear in radial bins | m = −4.1×10⁻⁴ ± 0.2×10⁻⁴ over 60–408″ |
+| [`cluster_z_true/`](cluster_z_true/README.md) | NFW halo, sources at their catalog redshifts | excess surface density ΔΣ in radial bins | m = −5.4×10⁻⁴ ± 0.3×10⁻⁴ over 60–408″ |
 
 Each folder has its own README with the setup, the estimator, the files
 and the numbers. `cluster_same_z` is also taken through TXPipe (ingest,
@@ -30,9 +30,7 @@ selection, calibration, gamma_t); that lives in
 
 In each figure the top panel shows the measurement (points) on the truth
 (line), the middle panel their fractional difference in units of 10⁻³,
-and the bottom panel the cross component, which should be zero. The two
-noisier bins near 100″ and 140″ are caused by one bright, extended galaxy
-whose light reaches its grid neighbours (see the `cluster_same_z` README).
+and the bottom panel the cross component, which should be zero.
 
 ## What every test shares
 
@@ -44,7 +42,11 @@ figures.
   overlap between neighbouring patches.
 - **Galaxies:** the CatSim2017 catalog (`OneDegSq.fits`), placed on a grid
   with 12″ spacing that extends beyond the tract edge (5625 galaxies,
-  about 4900 of them on the tract). They are drawn round
+  about 4900 of them on the tract). Only galaxies with a disk semi-major
+  half-light radius of at most 2″ and i fainter than 20 are used (3655 of
+  the 858,502 catalog galaxies are excluded): the tests are for isolated
+  galaxies, and a bright galaxy several arcsec across spills light onto
+  its grid neighbours. They are drawn round
   (`force_isotropic = True`) with exponential bulge and disk
   (`force_galaxy_profile = 2`), so there is no shape noise and one
   realisation is enough.
@@ -80,14 +82,53 @@ script estimates the shear from the written merged catalog.
 
 ## Running
 
+### Setting up
+
+The tests need the LSST Science Pipelines, AnaCal, xlens (commit `7098b7b`
+or later, which has the external-detection edge cut and the
+`external_detection_id_column` option) and the input galaxy catalog.
+TXPipe is needed only for the TXPipe chain.
+
+**On NERSC**, source the prepared environment:
+
+```bash
+source /global/u2/x/xiangchl/setup/setup_image.bash
+```
+
+**Elsewhere**, start from a conda environment with the LSST stack
+(`stackvana`), then install xlens from GitHub. AnaCal comes in through
+xlens's requirements file, which pins the version xlens is tested with:
+
+```bash
+git clone https://github.com/mr-superonion/xlens.git    # or: git pull
+cd xlens
+conda install -c conda-forge --file requirements.txt     # installs AnaCal
+pip install .
+```
+
+Re-run `pip install .` after every `git pull`: the scripts import the
+installed xlens, not the checkout.
+
+The input galaxy catalog (`OneDegSq.fits`) is in the xlens test-data
+archive:
+
+```bash
+wget https://github.com/mr-superonion/xlens/releases/download/v0.5.3/catsim_test.tar.xz
+tar xvfJ catsim_test.tar.xz
+export CATSIM_DIR=$(realpath catsim_test)
+```
+
+For the TXPipe chain, clone TXPipe and point `TXPIPE_DIR` at it; its
+stages also need the `sacc` and `parallel_statistics` Python packages.
+
+### Running the tests
+
 `run_all.sh` reproduces everything from scratch (about four minutes on
 three cores): the three simulations, their measurements and figures, and
 the TXPipe chain.
 
 ```bash
-source ~/setup_env_image.sh                  # conda env with the LSST stack
 export CATSIM_DIR=/path/to/catsim_test       # folder with OneDegSq.fits
-export XLENS_DIR=/path/to/xlens              # default: ../xlens
 export TXPIPE_DIR=/path/to/TXPipe            # for the TXPipe chain
 ./run_all.sh
 ```
@@ -97,7 +138,6 @@ measurement script, and every run script takes `--npix` (inner patch
 size), `--seed`, `--outdir` and `--no-save-images`:
 
 ```bash
-export PYTHONPATH=$XLENS_DIR:$PYTHONPATH     # prepend, do not replace
 python constant_shear/run_constant_shear.py
 python constant_shear/measure_constant_shear.py
 python cluster_same_z/run_cluster_lensing.py
@@ -107,10 +147,6 @@ python cluster_z_true/measure_delta_sigma.py
 ./cluster_same_z/txpipe/run_gammat.sh        # needs cluster_same_z
 python cluster_same_z/txpipe/compare_gammat.py
 ```
-
-`PYTHONPATH` must be prepended to, not replaced: the LSST stack is found
-through it. The xlens checkout needs the external-detection edge cut and
-the `external_detection_id_column` option.
 
 Only scripts, READMEs and the two profile figures are kept under version
 control; catalogs, exposures and TXPipe outputs are regenerated.
