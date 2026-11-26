@@ -1,0 +1,33 @@
+# Cluster test, part 1: selection, tomography and calibration of the
+# ingested shear catalog.  A template: run_gammat.sh fills in the @...@ paths and runs it.
+
+stages:
+  - name: TXAnacalSelection                  # cuts (none remove anything)
+  - name: TXSimpleRedshiftSourceTomography   # one bin from mean_z
+  - name: TXComputeShearCalibrationAnacal    # AnaCal response
+  - name: TXShearCalibration                 # calibrated, binned catalog
+
+output_dir: @OUT@
+
+launcher:
+    name: mini
+    interval: 1.0
+
+site:
+    name: local
+    max_threads: 2
+
+python_paths:
+  - @TXDIR@
+
+modules: >
+    txpipe
+
+config: @TXDIR@/config.yml
+
+resume: False
+log_dir: @OUT@/logs
+
+inputs:
+    shear_catalog: @OUT@/shear_catalog.hdf5
+    fiducial_cosmology: @TXPIPE@/data/fiducial_cosmology.yml

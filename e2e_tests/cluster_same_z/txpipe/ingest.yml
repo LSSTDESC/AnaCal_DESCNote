@@ -1,0 +1,29 @@
+# Ingest ../merged.fits into a TXPipe shear catalog.
+# A template: run_gammat.sh fills in the @...@ paths and runs it.
+
+stages:
+  - name: TXIngestAnacalFits
+
+output_dir: @OUT@
+
+launcher:
+    name: mini
+    interval: 1.0
+
+site:
+    name: local
+
+python_paths:
+  - @TXDIR@
+
+modules: >
+    txpipe
+    anacal_fits_ingest
+
+config: @TXDIR@/config.yml
+
+inputs:
+    anacal_catalog: @MERGED@
+
+resume: False
+log_dir: @OUT@/logs

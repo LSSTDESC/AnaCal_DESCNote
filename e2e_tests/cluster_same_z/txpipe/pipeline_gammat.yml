@@ -1,0 +1,34 @@
+# Cluster test, part 2: tangential shear around the halo centre.
+# A template: run_gammat.sh fills in the @...@ paths and runs it
+# (needs part 1 and build_ancillary.py).
+
+stages:
+  - name: TXJackknifeCenters      # patch centre from the randoms
+  - name: TXGammaTFieldCenters    # gamma_t around the halo centre
+
+output_dir: @OUT@
+
+launcher:
+    name: mini
+    interval: 1.0
+
+site:
+    name: local
+    max_threads: 2
+
+python_paths:
+  - @TXDIR@
+
+modules: >
+    txpipe
+
+config: @TXDIR@/config.yml
+
+resume: False
+log_dir: @OUT@/logs
+
+inputs:
+    binned_shear_catalog: @OUT@/binned_shear_catalog.hdf5
+    random_cats: @OUT@/random_cats.hdf5
+    exposures: @OUT@/exposures.hdf5
+    tracer_metadata: @OUT@/tracer_metadata.hdf5

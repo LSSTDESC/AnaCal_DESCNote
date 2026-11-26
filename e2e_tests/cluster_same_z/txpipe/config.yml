@@ -1,0 +1,66 @@
+# Config of the file-mode AnaCal ingest of the simulation tests.
+global:
+    chunk_rows: 100000
+
+TXIngestAnacalFits:
+    use_butler: false
+    # must equal TXSourceSelectorAnaCal.delta_gamma downstream
+    delta_gamma: 0.01
+    # band-combined shapes carry the fpfs1_ prefix; magnitudes from the
+    # gauss2 aperture fluxes; the simulations have r, i, z only
+    prefix: "fpfs1"
+    mag_scale: "gauss2"
+    bands: "riz"
+    add_psf_properties: true
+
+# ---- cluster test: selection, calibration and tangential shear ----------
+# Every cut is set so that it removes NO galaxy: the test is noiseless and
+# uses truth detections, so there is nothing to select on.
+TXAnacalSelection:
+    bands: [r, i, z]
+    mask_threshold: 2.0      # n_mask_base is a fraction in [0, 1]
+    s2n_min: 0.0
+    T_min: -1.0e30           # size (m00 + m20) / m00
+    emax: 1.0e10             # |e|
+    r_hi_cut: 50.0
+    i_hi_cut: 50.0
+    z_hi_cut: 50.0
+    ri_cut: 50.0
+    iz_cut: 50.0
+    verbose: true
+    chunk_rows: 100000
+
+# one source bin: every source is at z = 1 (mean_z from the truth redshift)
+TXSimpleRedshiftSourceTomography:
+    redshift_col: mean_z
+    source_zbin_edges: [0.5, 1.5]
+    chunk_rows: 100000
+
+TXComputeShearCalibrationAnacal:
+    delta_gamma: 0.01
+    chunk_rows: 100000
+    verbose: true
+
+# the mean shear of a cluster field is signal, not a systematic: keep it
+TXShearCalibration:
+    shear_catalog_type: anacal
+    subtract_mean_shear: false
+    chunk_rows: 100000
+
+# one field = one patch; errors are shape-noise ("shot") only
+TXJackknifeCenters:
+    npatch: 1
+    every_nth: 20
+
+# tangential shear around the halo centre, 2D source sample, 60"-378"
+TXGammaTFieldCenters:
+    min_sep: 1.0
+    max_sep: 6.3
+    nbins: 6
+    sep_units: arcmin
+    bin_slop: 0.0
+    var_method: shot
+    use_randoms: false
+    subtract_mean_shear: false
+    flip_g1: false
+    flip_g2: false
