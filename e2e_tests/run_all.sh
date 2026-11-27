@@ -1,6 +1,7 @@
 #!/bin/bash
 # Reproduce every result in this folder from scratch: the three simulation
-# tests, their measurements and figures, and the TXPipe chain.
+# tests, their measurements and figures, the TXPipe chain and the
+# selection-bias tests.
 #
 # Needs an environment with the LSST stack and an installed xlens that has
 # the external-detection edge cut and the external_detection_id_column
@@ -23,3 +24,18 @@ python "$E/cluster_z_true/measure_delta_sigma.py"
 
 "$E/cluster_same_z/txpipe/run_gammat.sh"
 python "$E/cluster_same_z/txpipe/compare_gammat.py"
+
+# Selection-bias tests: 100 realisations x 2 rotations per case, about
+# 25 minutes per case on three cores.  Set SKIP_SELECTION=1 to leave
+# them out.
+if [ -z "$SKIP_SELECTION" ]; then
+    for c in same_z z_true; do
+        for w in 0 1 2; do
+            OMP_NUM_THREADS=1 python "$E/selection_bias/run_selection_sims.py" \
+                --case $c --seed-start $((w * 34)) \
+                --nseed $((w == 2 ? 32 : 34)) &
+        done
+        wait
+        python "$E/selection_bias/measure_selection_bias.py" --case $c
+    done
+fi

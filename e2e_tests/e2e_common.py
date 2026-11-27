@@ -83,15 +83,17 @@ def select_galaxies(catalog_config):
     catalog_config.select_upper_limit = [MAX_DISK_SEMI_MAJOR, 100.0]
 
 
-def sim_config():
-    """Noiseless images of round galaxies with exponential bulge and disk.
+def sim_config(isotropic=True):
+    """Noiseless images of galaxies with exponential bulge and disk.
 
     Round (isotropic) galaxies carry no shape noise, so a single
-    realisation is enough and no rotated copies are drawn.
+    realisation is enough and no rotated copies are drawn.  With
+    ``isotropic=False`` the galaxies keep their catalog shapes, which the
+    selection-bias tests need.
     """
     config = MultibandSimConfig()
     config.survey_name = SURVEY
-    config.force_isotropic = True
+    config.force_isotropic = isotropic
     config.force_galaxy_profile = 2
     config.draw_image_noise = False
     return config
@@ -121,7 +123,7 @@ def truth_detection(truth):
 
 
 def simulate_measure_merge(skymap, truth, detection, seed, outdir, tag,
-                           save_images):
+                           save_images, isotropic=True):
     """Simulate + force-measure every patch, then merge the tract.
 
     ``truth`` is the truth catalog the images are drawn from and
@@ -138,7 +140,7 @@ def simulate_measure_merge(skymap, truth, detection, seed, outdir, tag,
     photo-z point estimates ``zmode_*`` (the truth redshift, which does not
     respond to shear) and the extinctions ``lsst_a_<band>`` (zero).
     """
-    simtask = MultibandSimTask(config=sim_config())
+    simtask = MultibandSimTask(config=sim_config(isotropic))
     pconfig = MeasureCoaddsPipeConfig()
     pconfig.detection_bands = BANDS
     pconfig.external_detection_id_column = TRUTH_ID
