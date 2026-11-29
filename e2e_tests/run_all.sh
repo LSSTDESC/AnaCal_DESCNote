@@ -31,11 +31,11 @@ python "$E/cluster_same_z/txpipe/compare_gammat.py"
 if [ -z "$SKIP_SELECTION" ]; then
     for c in same_z z_true; do
         for w in 0 1 2; do
-            OMP_NUM_THREADS=1 python "$E/selection_bias/run_selection_sims.py" \
+            OMP_NUM_THREADS=1 python "$E/cluster_with_selbias/run_selection_sims.py" \
                 --case $c --seed-start $((w * 34)) \
                 --nseed $((w == 2 ? 32 : 34)) &
         done
         wait
-        python "$E/selection_bias/measure_selection_bias.py" --case $c
+        python "$E/cluster_with_selbias/measure_selection_bias.py" --case $c
     done
 fi

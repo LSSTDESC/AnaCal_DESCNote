@@ -1,0 +1,50 @@
+# same_z through the TXPipe AnaCal cluster stages, one shear response per radial bin.
+global:
+    chunk_rows: 200000
+
+TXAnacalSelection:
+    bands: [i]
+    i_hi_cut: 25.5          # the cut of the sims, on mag_i and mag_i_1p ... mag_i_2m
+    s2n_min: 5.0            # the other cuts keep every object
+    T_min: 0.1
+    emax: 0.5
+    mask_threshold: 0.04
+
+TXSimpleRedshiftSourceTomography:
+    redshift_col: mean_z
+    source_zbin_edges: [0.1, 3.0]
+
+TXComputeShearCalibrationAnacal:
+    delta_gamma: 0.02
+
+CLClusterBinningRedshiftRichness:
+    zedge: [0.2, 0.4]
+    richedge: [20., 100.]
+
+CLClusterSourceSelect:
+    use_radius: false
+    max_angle: 7.0          # arcmin, beyond r_max
+    delta_z: 0.1
+    redshift_cut_criterion: mean_z
+    use_true_shear: false
+    require_tomo_bin: true
+
+CLClusterShearCalibrator:
+    r_min: 1.0              # arcmin: the bins of measure_selection_bias.py, 60" - 408.1"
+    r_max: 6.801666666666667
+    nbins: 6
+    bin_units: arcmin
+    radial_calibration: true
+    n_bootstrap: 0          # one cluster
+    delta_gamma: 0.02
+
+CLClusterEnsembleProfiles:
+    r_min: 1.0
+    r_max: 6.801666666666667
+    nbins: 6
+    bin_units: arcmin
+    shear_calibration: cluster
+    redshift_weight_criterion: mean_z
+    coordinate_system: euclidean   # reproduces the tangential shear of the sims
+    use_true_shear: false
+    delta_sigma: false

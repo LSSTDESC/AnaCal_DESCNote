@@ -1,0 +1,32 @@
+# The same_z selection-bias simulations through the TXPipe AnaCal cluster
+# stages. Run from the TXPipe checkout (fiducial_cosmology is relative to it)
+# through run_txpipe.sh, which chooses config_per_rbin.yml or
+# config_all_rbin.yml and the output folder.
+site:
+    name: local
+launcher:
+    name: mini
+    interval: 1.0
+modules: >
+    txpipe
+    txpipe.extensions
+python_paths: []
+stages:
+  - name: TXAnacalSelection
+  - name: TXSimpleRedshiftSourceTomography
+  - name: TXComputeShearCalibrationAnacal
+  - name: CLClusterBinningRedshiftRichness
+  - name: CLClusterSourceSelect
+  - name: CLClusterShearCalibrator
+  - name: CLClusterEnsembleProfiles
+output_dir: ./output_txpipe_samez
+config: ./config_per_rbin.yml
+inputs:
+    # built by ../build_txpipe_inputs.py --case same_z
+    shear_catalog: /global/cfs/cdirs/desc-wl/projects/anacal/image_test_sim_e2e/selection_bias/same_z/txpipe/shear_catalog.hdf5
+    cluster_catalog: /global/cfs/cdirs/desc-wl/projects/anacal/image_test_sim_e2e/selection_bias/same_z/txpipe/cluster_catalog.hdf5
+    fiducial_cosmology: ./data/fiducial_cosmology.yml
+    source_photoz_pdfs: none
+resume: false
+log_dir: ./output_txpipe_samez/logs
+pipeline_log: ./output_txpipe_samez/log.txt

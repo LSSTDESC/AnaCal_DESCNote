@@ -11,7 +11,7 @@ merge steps as on real data, and check that the lensing signal can be recovered.
 | [`constant_shear/`](constant_shear/README.md) | constant shear, g1 = ±0.02 | multiplicative and additive bias m, c | m = +1.7×10⁻⁴ |
 | [`cluster_same_z/`](cluster_same_z/README.md) | NFW halo, all sources at z = 1 | tangential shear in radial bins | m = −4.1×10⁻⁴ ± 0.2×10⁻⁴ over 60–408″ |
 | [`cluster_z_true/`](cluster_z_true/README.md) | NFW halo, sources at their catalog redshifts | excess surface density ΔΣ in radial bins | m = −5.4×10⁻⁴ ± 0.3×10⁻⁴ over 60–408″ |
-| [`selection_bias/`](selection_bias/README.md) | the two NFW cases, galaxies with their catalog shapes, cut at i < 25.5 | selection-bias correction of g_T and ΔΣ_T | same z: m = −8.4×10⁻³ before, −0.2×10⁻³ ± 0.7×10⁻³ after; true z: −10.8×10⁻³ before, −0.4×10⁻³ ± 1.1×10⁻³ after |
+| [`cluster_with_selbias/`](cluster_with_selbias/README.md) | the two NFW cases, galaxies with their catalog shapes, cut at i < 25.5 | selection-bias correction of g_T and ΔΣ_T | same z: m = −8.4×10⁻³ before, −0.2×10⁻³ ± 0.7×10⁻³ after; true z: −10.8×10⁻³ before, −0.4×10⁻³ ± 1.1×10⁻³ after |
 
 Each folder has its own README with the setup, the estimator, the files
 and the numbers. `cluster_same_z` is also taken through TXPipe (ingest,
@@ -35,14 +35,14 @@ and the bottom panel the cross component, which should be zero.
 
 ## Selection bias
 
-[`selection_bias/`](selection_bias/README.md): the same two profiles for
+[`cluster_with_selbias/`](cluster_with_selbias/README.md): the same two profiles for
 galaxies with intrinsic shapes and a magnitude cut, without any selection,
 with the selection but no correction, and with the selection-response
 correction.
 
-![Selection-bias correction of the tangential shear](selection_bias/selection_same_z.png)
+![Selection-bias correction of the tangential shear](cluster_with_selbias/selection_same_z.png)
 
-![Selection-bias correction of the excess surface density](selection_bias/selection_z_true.png)
+![Selection-bias correction of the excess surface density](cluster_with_selbias/selection_z_true.png)
 
 ## What every test shares
 
@@ -161,8 +161,8 @@ python cluster_z_true/run_cluster_lensing.py
 python cluster_z_true/measure_delta_sigma.py
 ./cluster_same_z/txpipe/run_gammat.sh        # needs cluster_same_z
 python cluster_same_z/txpipe/compare_gammat.py
-python selection_bias/run_selection_sims.py --case same_z   # also z_true
-python selection_bias/measure_selection_bias.py --case same_z
+python cluster_with_selbias/run_selection_sims.py --case same_z   # also z_true
+python cluster_with_selbias/measure_selection_bias.py --case same_z
 ```
 
 Only scripts, READMEs and the four profile figures are kept under version

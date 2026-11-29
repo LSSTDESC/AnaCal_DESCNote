@@ -1,4 +1,4 @@
-# selection_bias
+# cluster_with_selbias
 
 Test of the selection-bias correction: the two cluster-lensing cases of
 [`../cluster_same_z`](../cluster_same_z/README.md) (tangential shear g_T)
@@ -73,6 +73,8 @@ errors over the 100 realisations, with R_sel recomputed each time.
 | --- | --- |
 | `run_selection_sims.py` | for each seed: builds the lensed truth catalog, simulates, measures and merges the tract for both rotations, and writes `catalog/seed_<seed>.fits` |
 | `measure_selection_bias.py` | stacks the catalogs, applies the cut, estimates the three profiles and draws the figure |
+| `build_txpipe_inputs.py` | writes the TXPipe AnaCal shear catalog and a one-cluster catalog of a case to `<case>/txpipe/` |
+| [`txpipe_samez/`](txpipe_samez/README.md) | the same_z catalogs through the TXPipe AnaCal cluster stages, and their bias per radial bin and for all radii |
 
 ```bash
 python run_selection_sims.py --case same_z|z_true [--seed-start 0] [--nseed 100]
