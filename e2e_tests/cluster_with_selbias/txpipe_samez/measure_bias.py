@@ -1,6 +1,6 @@
 """Multiplicative bias of the TXPipe cluster profiles on the same_z simulations.
 
-For each run of run_txpipe.sh (per_rbin: one shear response per radial bin;
+For each TXPipe run (per_rbin: one shear response per radial bin;
 all_rbin: one for all radial bins), the calibrated tangential shear of every
 source of the profile is read from cluster_source_quantities.  In each
 radial bin, as in measure_selection_bias.py,
@@ -44,7 +44,7 @@ RUNS = (("per_rbin", "one response per radial bin"), ("all_rbin", "one response 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default=os.path.join(HERE, "output"),
-                        help="output folder of run_txpipe.sh")
+                        help="folder holding the per_rbin and all_rbin TXPipe outputs")
     parser.add_argument("--shear-catalog", default=SHEAR_CATALOG,
                         help="the shear catalog TXPipe ran on (it also has the truth)")
     args = parser.parse_args()

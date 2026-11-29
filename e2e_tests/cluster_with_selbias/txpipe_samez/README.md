@@ -12,19 +12,28 @@ is `mag_i < 25.5`, evaluated on the baseline and the four sheared
 magnitudes, so the response includes the selection response.
 
 ```bash
-export TXPIPE_DIR=/path/to/TXPipe          # the anacal_clusters branch
-OUT=/path/to/output ./run_txpipe.sh per_rbin   # one response per radial bin
-OUT=/path/to/output ./run_txpipe.sh all_rbin   # one response for all radial bins
-python measure_bias.py --out /path/to/output
+T=/path/to/cluster_with_selbias/txpipe_samez
+OUT=/path/to/output
+
+# one response per radial bin
+ceci $T/pipeline.yml config=$T/config_per_rbin.yml output_dir=$OUT/per_rbin \
+    log_dir=$OUT/per_rbin/logs pipeline_log=$OUT/per_rbin/log.txt
+
+# one response for all radial bins
+ceci $T/pipeline.yml config=$T/config_all_rbin.yml output_dir=$OUT/all_rbin \
+    log_dir=$OUT/all_rbin/logs pipeline_log=$OUT/all_rbin/log.txt
+
+python $T/measure_bias.py --out $OUT
 ```
 
 The inputs are pre-built on NERSC, in
 `/global/cfs/cdirs/desc-wl/projects/anacal/image_test_sim_e2e/selection_bias/same_z/txpipe/`
 (`shear_catalog.hdf5`, `cluster_catalog.hdf5`), by
 [`../build_txpipe_inputs.py`](../build_txpipe_inputs.py) `--case same_z`;
-the same script makes those of `z_true`. `OUT` defaults to `./output`, and
-each mode writes to `$OUT/<mode>`. Each run takes about a minute;
-`measure_bias.py` uses whichever of the two runs it finds.
+the same script makes those of `z_true`. ceci runs from the TXPipe
+checkout because `pipeline.yml` gives the fiducial cosmology relative to it.
+Each run takes about a minute; `measure_bias.py` uses whichever of
+`$OUT/per_rbin` and `$OUT/all_rbin` it finds.
 
 TXPipe must have the AnaCal cluster stages that pair each cluster with the
 sources of every sheared selection (`index/selection`, `selection_1p`, ...
@@ -35,7 +44,7 @@ sample and miss the galaxies that enter a sheared selection.
 
 `../build_txpipe_inputs.py` writes the shear catalog directly in TXPipe's
 AnaCal layout (the saved catalogs are not full merged catalogs, so there is
-no ingest), and a one-cluster catalog. `run_txpipe.sh <mode>` then runs:
+no ingest), and a one-cluster catalog. Each ceci command then runs:
 
 `TXAnacalSelection` → `TXSimpleRedshiftSourceTomography` →
 `TXComputeShearCalibrationAnacal` → `CLClusterBinningRedshiftRichness` →
@@ -93,6 +102,5 @@ shear response changes with radius (0.271 to 0.260).
 | --- | --- |
 | `config_per_rbin.yml`, `config_all_rbin.yml` | the stage settings, with one response per radial bin or for all radial bins |
 | `pipeline.yml` | the ceci pipeline, on the pre-built inputs |
-| `run_txpipe.sh` | runs the pipeline with the config of the chosen mode |
 | `measure_bias.py` | m per radial bin and for all radii, written to `output/bias.json`, and the figure |
 | `txpipe_samez.png` | the figure above |

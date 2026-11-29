@@ -1,7 +1,7 @@
 # The same_z selection-bias simulations through the TXPipe AnaCal cluster
-# stages. Run from the TXPipe checkout (fiducial_cosmology is relative to it)
-# through run_txpipe.sh, which chooses config_per_rbin.yml or
-# config_all_rbin.yml and the output folder.
+# stages. Run from the TXPipe checkout (fiducial_cosmology is relative to it),
+# with config=config_per_rbin.yml or config=config_all_rbin.yml and the output
+# folder given on the ceci command line (see README.md).
 site:
     name: local
 launcher:
