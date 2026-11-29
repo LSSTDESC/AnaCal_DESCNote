@@ -63,6 +63,12 @@ every time from the pairs and selections TXPipe used.
 
 ## Result
 
+Orange squares: one response for all radial bins; blue circles: one per
+radial bin. Top, g_T against the truth of the same sources; middle, the
+fractional difference; bottom, the cross component.
+
+![TXPipe tangential shear of the same_z simulations, with one response for all radial bins and one per radial bin](txpipe_samez.png)
+
 m in 10⁻³:
 
 | Radius (arcsec) | Selected | per_rbin | all_rbin |
@@ -88,4 +94,5 @@ shear response changes with radius (0.271 to 0.260).
 | `config_per_rbin.yml`, `config_all_rbin.yml` | the stage settings, with one response per radial bin or for all radial bins |
 | `pipeline.yml` | the ceci pipeline, on the pre-built inputs |
 | `run_txpipe.sh` | runs the pipeline with the config of the chosen mode |
-| `measure_bias.py` | m per radial bin and for all radii, written to `output/bias.json` |
+| `measure_bias.py` | m per radial bin and for all radii, written to `output/bias.json`, and the figure |
+| `txpipe_samez.png` | the figure above |

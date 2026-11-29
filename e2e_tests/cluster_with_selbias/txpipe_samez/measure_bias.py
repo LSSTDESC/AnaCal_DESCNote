@@ -17,13 +17,15 @@ all sources against sum(R_i * gT_true) / sum(R_i) over all of them.
 Errors are jackknife errors over the realisations, with the response
 recomputed every time from the pairs and selections TXPipe used (the
 calculation of AnaCalCalculator); the full-sample response is checked against
-the one TXPipe wrote.  The runs found in --out (per_rbin, all_rbin) are used.
+the one TXPipe wrote.  The runs found in --out (per_rbin, all_rbin) are used,
+and their profiles are drawn to txpipe_samez.png next to this script.
 
     python measure_bias.py [--out DIR] [--shear-catalog FILE]
 """
 import argparse
 import json
 import os
+import sys
 
 import yaml
 
@@ -31,6 +33,8 @@ import h5py
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", ".."))
+from e2e_plot import plot_profiles  # noqa: E402
 SHEAR_CATALOG = ("/global/cfs/cdirs/desc-wl/projects/anacal/image_test_sim_e2e/"
                  "selection_bias/same_z/txpipe/shear_catalog.hdf5")
 SUFFIXES = ("", "_1p", "_1m", "_2p", "_2m")
@@ -82,6 +86,7 @@ def main():
             src = f["index"]["source_index"][:]
             dist = f["index"]["distance_arcmin"][:]
             g_t = f["index"]["tangential_comp"][:]
+            g_x = f["index"]["cross_comp"][:]
         nbin = len(edges) - 1
 
         def radial_bin(r):
@@ -119,14 +124,28 @@ def main():
         # per-bin, per-realisation sums of the uncalibrated g_T and of the truth
         src_bin = radial_bin(dist)
         r_used = r_txpipe[src_bin] if radial else np.full(len(src_bin), r_txpipe[0])
-        e_t = g_t * r_used
-        parts = []
+        e_t, e_x = g_t * r_used, g_x * r_used
+        parts, cross_sums, r_mean = [], [], []
         for k in range(nbin):
             m = src_bin == k
             rows = src[m]
             parts.append((per_seed(e_t[m], rows), per_seed(np.ones(m.sum()), rows),
                           per_seed(r_gal[rows] * gt_true[rows], rows), per_seed(r_gal[rows], rows),
                           sums_r[k] if radial else sums_r[0]))
+            cross_sums.append(per_seed(e_x[m], rows))
+            r_mean.append(60 * dist[m].mean())
+
+        def profile(k, keep):
+            num, n, _, _, rs = parts[k]
+            return num[keep].sum() / n[keep].sum() / response(rs, keep)
+
+        def cross(k, keep):
+            _, n, _, _, rs = parts[k]
+            return cross_sums[k][keep].sum() / n[keep].sum() / response(rs, keep)
+
+        def truth(k):
+            _, _, tn, td, _ = parts[k]
+            return tn.sum() / td.sum()
 
         def m_bin(k, keep):
             num, n, tn, td, rs = parts[k]
@@ -155,12 +174,34 @@ def main():
             err = jackknife(lambda keep, k=k: m_bin(k, keep))
             n = int(parts[k][1].sum())
             rows_out.append({"r_lo_arcsec": 60 * edges[k], "r_hi_arcsec": 60 * edges[k + 1],
-                             "n": n, "m": m, "m_err": err})
+                             "r_mean_arcsec": r_mean[k], "n": n, "g_t": profile(k, full),
+                             "truth": truth(k), "m": m, "m_err": err, "g_x": cross(k, full),
+                             "g_x_err": jackknife(lambda keep, k=k: cross(k, keep))})
             print(f"  {60 * edges[k]:7.1f}-{60 * edges[k + 1]:7.1f} {n:7d} {1e3 * m:+9.2f} +- {1e3 * err:5.2f}")
         m, err = m_all(full), jackknife(m_all)
         print(f"  {'all radii':>15} {int(sum(p[1].sum() for p in parts)):7d} {1e3 * m:+9.2f} +- {1e3 * err:5.2f}")
         summary[run] = {"radial_calibration": radial, "R": r_txpipe.tolist(), "bins": rows_out,
                         "all": {"m": m, "m_err": err}}
+
+    # the profiles: all_rbin (orange squares) and per_rbin (blue circles), each
+    # against the truth of the same sources
+    order = [run for run in ("all_rbin", "per_rbin") if run in summary]
+    labels = {"all_rbin": "one response for all radial bins", "per_rbin": "one response per radial bin"}
+    ref = summary[order[-1]]["bins"]
+    plot_profiles(
+        os.path.join(HERE, "txpipe_samez.png"),
+        r=[b["r_mean_arcsec"] for b in ref],
+        tangential_true=[b["truth"] for b in ref],
+        series=[(labels[run], [b["g_t"] for b in summary[run]["bins"]],
+                 [b["m"] for b in summary[run]["bins"]], [b["m_err"] for b in summary[run]["bins"]])
+                for run in order],
+        cross=[[b["g_x"] for b in summary[run]["bins"]] for run in order],
+        cross_err=[[b["g_x_err"] for b in summary[run]["bins"]] for run in order],
+        tangential_label=r"$g_{\rm T}$",
+        frac_label="$g_{\\rm T}/g_{\\rm T}^{\\rm true}-1$\n[$10^{-3}$]",
+        cross_label=r"$g_\times$",
+    )
+    print(f"wrote {os.path.join(HERE, 'txpipe_samez.png')}")
 
     path = os.path.join(args.out, "bias.json")
     with open(path, "w") as f:
