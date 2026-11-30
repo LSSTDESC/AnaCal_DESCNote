@@ -10,7 +10,7 @@
 #SBATCH --output=/pscratch/sd/x/xiangchl/dp2/txpipe_test/logs/run_analysis_nomask_%j.log
 S=/global/homes/x/xiangchl/superonion/code/AnaCal_DESCNote/dp2/dp2-v0/txpipe/scripts   # pipeline/config files (this folder)
 T=/pscratch/sd/x/xiangchl/dp2/txpipe_test
-source ~/setup/setup_image.sh > /dev/null 2>&1   # before set -u: the setup uses unset variables
+source /global/cfs/cdirs/desc-wl/projects/anacal/setup/setup_image.sh > /dev/null 2>&1   # before set -u: the setup uses unset variables
 export PYTHONPATH=/global/u2/x/xiangchl/superonion/code/TXPipe:${PYTHONPATH:-}
 set -euo pipefail
 python -c 'import txpipe, treecorr, sacc, mpi4py'

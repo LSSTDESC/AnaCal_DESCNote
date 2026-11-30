@@ -106,7 +106,7 @@ TXPipe is needed only for the TXPipe chain.
 **On NERSC**, source the prepared environment:
 
 ```bash
-source /global/u2/x/xiangchl/setup/setup_image.bash
+source /global/cfs/cdirs/desc-wl/projects/anacal/setup/setup_image.sh
 ```
 
 **Elsewhere**, start from a conda environment with the LSST stack
