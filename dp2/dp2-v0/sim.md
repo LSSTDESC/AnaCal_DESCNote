@@ -14,6 +14,8 @@ catalog's shapes, magnitudes and response match the data.
 | sim merge | `u/xiangchl/anacal-v0/sim_flagship_merged` | 757 tract catalogs, **129.87 M objects**, 144 columns, 99 GB — same schema as `merge` |
 | sim vs obs | `u/xiangchl/anacal-v0/sim_obs_compare` | 635 tracts (sim ∩ obs) × binned sim/obs histograms |
 
+Configs: [`pipelines/`](pipelines/) — `bps_sim_measure_flagship*.yaml`, `bps_merge_sim_flagship*.yaml`, `bps_compare_sim_obs.yaml` and their `anacal_*.yaml` (file table in the [README](README.md)).
+
 Inputs: truth from `flagship_truthCatalog_patch` (per patch = the patch outer
 bbox grown by 30″, so a quantum loads ~36 k rows instead of the 2.7 M-row
 tract catalog); PSF, noise correlation and mask from

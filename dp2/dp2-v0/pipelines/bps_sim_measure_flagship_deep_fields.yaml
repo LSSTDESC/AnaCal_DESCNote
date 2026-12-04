@@ -1,0 +1,56 @@
+# BPS submission: image simulation + AnaCal measurement over the 43 DEEP-FIELD
+# tracts (ECDFS 13, EDFS 20, COSMOS 10), the deep-field counterpart of
+# bps_sim_measure_flagship.yaml.
+#
+# RECONSTRUCTED 2026-12-04: the file used for the 2026-11-05 run
+# (u/xiangchl/anacal-v0/sim_flagship_deep_fields/20261105T083832Z) was not
+# saved. Recovered from the butler record: its measureSim config is
+# IDENTICAL to the wide run's (sim_flagship/20260918T061154Z), so it ran
+# anacal_sim_measure_flagship.yaml; its input chain is the per-patch truth
+# (flagship_truth_patch_30as) + anacal-v1/systematics_deep_fields
+# (20261105T041759Z, from DP2-v1/pipelines/bps_systematics_deep_fields.yaml);
+# its tracts are those of bps_measure_deep_fields.yaml. The slurm resources
+# below are not recorded and were chosen for ~3,400 quanta.
+#
+#   source ~/setup/setup_lsst_dp2.bash
+#   cd /global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines
+#   nohup bps submit bps_sim_measure_flagship_deep_fields.yaml > ../../scripts/logs/bps_sim_deep.log 2>&1 &
+
+pipelineYaml: "/global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines/anacal_sim_measure_flagship.yaml"
+
+payload:
+  payloadName: dp2_anacal_v0_sim_flagship_deep_fields
+  butlerConfig: dp2
+  # as for the wide sim: the v1 systematics chain flattens in dp2 (skymap);
+  # the mock RUN supplies the per-patch truthCatalog.
+  inCollection: "u/xiangchl/dp2/mock/flagship_truth_patch_30as,u/xiangchl/anacal-v1/systematics_deep_fields"
+  output: "u/xiangchl/anacal-v0/sim_flagship_deep_fields"
+  dataQuery: "skymap = 'lsst_cells_v2' AND tract IN (2078,2079,2080,2233,2234,2235,2236,2237,2393,2394,2395,2396,2397,2558,2559,2560,2561,2562,2729,2730,4636,4637,4638,4847,4848,4849,4850,5062,5063,5064,5279,5280,5281,9569,9570,9571,9572,9812,9813,9814,10054,10055,10056)"
+
+numberOfRetries: 1
+requestMemory: 4000
+
+# To RESUME after a timeout:
+# extraQgraphOptions: "--skip-existing-in u/xiangchl/anacal-v0/sim_flagship_deep_fields"
+
+wmsServiceClass: lsst.ctrl.bps.parsl.ParslService
+computeSite: perlmutter
+
+parsl:
+  log_level: WARN
+
+site:
+  perlmutter:
+    class: lsst.ctrl.bps.parsl.sites.Slurm
+    # ~3,400 quanta at ~200 s: 8 x 64 = 512 concurrent -> ~25 min.
+    nodes: 8
+    cores_per_node: 64
+    walltime: "02:00:00"
+    qos: regular
+    constraint: cpu
+    account: m1727
+    exclusive: true
+    commandPrefix: "source /global/u2/x/xiangchl/setup/setup_lsst_dp2.bash; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1;"
+    scheduler_options: |
+      #SBATCH --module=cvmfs
+    monitorEnable: false

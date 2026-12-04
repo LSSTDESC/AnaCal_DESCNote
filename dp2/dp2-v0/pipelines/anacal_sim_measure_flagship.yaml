@@ -1,0 +1,63 @@
+description: >
+  Image simulation + AnaCal measurement on one tract, driven by the ingested
+  flagship truth catalog and the MEASURED systematics (per-patch stacked PSF
+  and noise correlation) from a real systematics run.
+
+  MeasureCoaddsPipe in use_sim mode does NOT read a coadd exposure. For each
+  patch/band it draws the flagship galaxies (truthCatalog, per tract),
+  convolves with the measured PSF (deep_coadd_cell_systematics_psfcentered_6bands),
+  adds correlated noise from the measured noise-correlation
+  (deep_coadd_cell_systematics_noisecorr_6bands, must peak at zero-lag), applies
+  the systematics mask (deep_coadd_cell_systematics_mask_rle), then runs anacal
+  detection + FPFS forced measurement, writing sim_flagship_anacal_catalog.
+
+  inputName = deep_coadd_cell so the systematics products resolve to the cell
+  systematics run; catName = flagship for flagship_truthCatalog.
+
+tasks:
+  measureSim:
+    class: xlens.processor.measure_coadds.MeasureCoaddsPipe
+    config:
+      use_sim: true
+      survey: "lsst"
+      sim_bands: ["r", "i", "z"]
+      detection_bands: ["r", "i", "z"]
+
+      connections.catName: "flagship"
+      connections.inputName: "deep_coadd_cell"
+      connections.outName: "sim_flagship"
+
+      simulator.galaxy_type: "flagship2025"
+      simulator.survey_name: "lsst"
+      # DP2 deep_coadd is calibrated to nJy (AB zeropoint 31.4), and the
+      # measured noise-correlation variance is in those units. Galaxy fluxes
+      # MUST be drawn at the same zeropoint or they are mis-scaled vs the noise
+      # (the lsst survey default is 30.0 -> galaxies 1.4 mag too faint).
+      simulator.mag_zero: 31.4
+      simulator.use_real_psf: true
+      simulator.draw_image_noise: true
+      simulator.noiseId: 0
+      # Keep the catalog's NATIVE galaxy shapes and profiles for a realistic
+      # sim-vs-obs comparison: force_isotropic off (real intrinsic ellipticity,
+      # not round) and force_galaxy_profile at its 0 default (native Sersic /
+      # bulge+disk, not forced gaussian/exponential).
+      simulator.force_isotropic: false
+
+      anacal.sigma_arcsec: 0.48
+      anacal.bound: 5
+      anacal.snr_min: 5.0
+      anacal.num_epochs: 0
+      anacal.force_size: true
+      anacal.force_center: true
+      anacal.do_noise_bias_correction: true
+      anacal.do_fpfs: true
+
+      fpfs.c0: 30.0
+      fpfs.sigma_shapelets1: 0.60
+      fpfs.sigma_shapelets2: -1.0
+      fpfs.kmax_thres: 1.0e-12
+      fpfs.do_noise_bias_correction: true
+
+      doPsfHsmMoments: true
+      do_measure_flux_gauss: true
+      n_mask_base_max: 1.0

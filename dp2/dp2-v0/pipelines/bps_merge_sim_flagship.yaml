@@ -1,0 +1,44 @@
+# BPS submission (DEBUG): merge the per-patch flagship SIM anacal catalogs
+# into one per tract -> sim_flagship_anacal_merged.
+#
+#   source ~/setup/setup_lsst_dp2.bash
+#   cd /global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines
+#   nohup bps submit bps_merge_sim_flagship.yaml > ../../scripts/logs/bps_merge_sim.log 2>&1 &
+#
+# One quantum per TRACT over the sim tracts. Shape-only merge (~10-20 s/tract).
+
+pipelineYaml: "/global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines/anacal_merge_sim_flagship.yaml"
+
+payload:
+  payloadName: dp2_sim_flagship_merge
+  butlerConfig: dp2
+  # sim_flagship holds the per-patch sim catalogs and chains dp2 (skymap).
+  inCollection: "u/xiangchl/anacal-v0/sim_flagship"
+  output: "u/xiangchl/anacal-v0/sim_flagship_merged"
+  dataQuery: "skymap = 'lsst_cells_v2'"
+
+numberOfRetries: 2
+requestMemory: 8000
+
+wmsServiceClass: lsst.ctrl.bps.parsl.ParslService
+computeSite: perlmutter
+
+parsl:
+  log_level: WARN
+
+site:
+  perlmutter:
+    class: lsst.ctrl.bps.parsl.sites.Slurm
+    nodes: 4
+    # 32 tasks x ~8 GB per tract = ~256 GB/node. 4 x 32 = 128 concurrent
+    # clears the ~757 tracts in a couple of minutes, inside debug's 30 min.
+    cores_per_node: 32
+    walltime: "00:30:00"
+    qos: debug
+    constraint: cpu
+    account: m1727
+    exclusive: true
+    commandPrefix: "source /global/u2/x/xiangchl/setup/setup_lsst_dp2.bash; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1;"
+    scheduler_options: |
+      #SBATCH --module=cvmfs
+    monitorEnable: false

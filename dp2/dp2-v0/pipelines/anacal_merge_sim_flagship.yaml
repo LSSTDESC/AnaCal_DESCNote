@@ -1,0 +1,19 @@
+description: >
+  Merge the per-patch flagship SIM anacal catalogs into one per tract
+  (band-combined FPFS moments + WCS distortion correction). Shape only:
+  do_flexzboost is off because the sim carries no photo-z.
+
+  inputName = sim_flagship, so srcList reads sim_flagship_anacal_catalog and
+  the output is sim_flagship_anacal_merged -- the per-tract merged sim catalog
+  that CompareSimObsTask compares against the observed merged catalog.
+
+tasks:
+  mergePatches:
+    class: xlens.processor.merge.MergePipe
+    config:
+      connections.inputName: "sim_flagship"
+      bands: ["lsst_r", "lsst_i", "lsst_z"]
+      band_weights: [0.2735, 0.5373, 0.1892]
+      fpfs_prefix: "fpfs1_"
+      do_wcs_correction: true
+      do_flexzboost: false

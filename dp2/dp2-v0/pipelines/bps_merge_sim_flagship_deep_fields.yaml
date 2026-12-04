@@ -1,0 +1,49 @@
+# BPS submission (DEBUG): merge the per-patch DEEP-FIELD flagship SIM anacal catalogs
+# into one per tract -> sim_flagship_anacal_merged (43 tracts).
+#
+# RECONSTRUCTED 2026-12-04 from bps_merge_sim_flagship.yaml: the file of the
+# 2026-11-05 run (sim_flagship_merged_deep_fields/20261105T111151Z) was not
+# saved; its mergePatches config is IDENTICAL to the wide merge's and its input
+# chain starts with sim_flagship_deep_fields.
+#
+#   source ~/setup/setup_lsst_dp2.bash
+#   cd /global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines
+#   nohup bps submit bps_merge_sim_flagship_deep_fields.yaml > ../../scripts/logs/bps_merge_sim_deep.log 2>&1 &
+#
+# One quantum per TRACT over the sim tracts. Shape-only merge (~10-20 s/tract).
+
+pipelineYaml: "/global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines/anacal_merge_sim_flagship.yaml"
+
+payload:
+  payloadName: dp2_sim_flagship_merge_deep_fields
+  butlerConfig: dp2
+  # sim_flagship_deep_fields holds the per-patch sim catalogs and chains dp2 (skymap).
+  inCollection: "u/xiangchl/anacal-v0/sim_flagship_deep_fields"
+  output: "u/xiangchl/anacal-v0/sim_flagship_merged_deep_fields"
+  dataQuery: "skymap = 'lsst_cells_v2'"
+
+numberOfRetries: 2
+requestMemory: 8000
+
+wmsServiceClass: lsst.ctrl.bps.parsl.ParslService
+computeSite: perlmutter
+
+parsl:
+  log_level: WARN
+
+site:
+  perlmutter:
+    class: lsst.ctrl.bps.parsl.sites.Slurm
+    nodes: 4
+    # 32 tasks x ~8 GB per tract = ~256 GB/node. 4 x 32 = 128 concurrent
+    # clears the 43 tracts in a minute, inside debug's 30 min.
+    cores_per_node: 32
+    walltime: "00:30:00"
+    qos: debug
+    constraint: cpu
+    account: m1727
+    exclusive: true
+    commandPrefix: "source /global/u2/x/xiangchl/setup/setup_lsst_dp2.bash; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1;"
+    scheduler_options: |
+      #SBATCH --module=cvmfs
+    monitorEnable: false

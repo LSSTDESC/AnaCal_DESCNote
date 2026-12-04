@@ -1,0 +1,50 @@
+# BPS submission (DEBUG): 1-D/2-D histogram comparison of the flagship SIM
+# vs the observed merged catalogs -> sim_obs_hist_stats.
+#
+#   source ~/setup/setup_lsst_dp2.bash
+#   cd /global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines
+#   nohup bps submit bps_compare_sim_obs.yaml > ../../scripts/logs/bps_compare_sim_obs.log 2>&1 &
+#
+# One quantum per TRACT, only where BOTH the sim merged
+# (sim_flagship_anacal_merged) and the obs merged (deep_coadd_cell_anacal_merged)
+# exist -- the QG join gives that intersection automatically. Very light
+# (histogramming a per-tract catalog).
+
+pipelineYaml: "/global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v0/pipelines/anacal_compare_sim_obs.yaml"
+
+payload:
+  payloadName: dp2_sim_obs_compare
+  butlerConfig: dp2
+  inCollection: "u/xiangchl/anacal-v0/sim_flagship_merged,u/xiangchl/anacal-v0/merge"
+  output: "u/xiangchl/anacal-v0/sim_obs_compare"
+  dataQuery: "skymap = 'lsst_cells_v2'"
+
+numberOfRetries: 2
+requestMemory: 8000
+
+# Resume: 416/635 tracts finished before the first debug block hit the 30-min
+# wall; skip those and run only the remaining ~219. Idempotent.
+# fresh run: the compare collection does not exist yet, so skip-existing would fail.
+# Uncomment to RESUME a partially-finished compare (it is idempotent):
+# extraQgraphOptions: "--skip-existing-in u/xiangchl/anacal-v0/sim_obs_compare"
+
+wmsServiceClass: lsst.ctrl.bps.parsl.ParslService
+computeSite: perlmutter
+
+parsl:
+  log_level: WARN
+
+site:
+  perlmutter:
+    class: lsst.ctrl.bps.parsl.sites.Slurm
+    nodes: 1
+    cores_per_node: 32
+    walltime: "00:30:00"
+    qos: debug
+    constraint: cpu
+    account: m1727
+    exclusive: true
+    commandPrefix: "source /global/u2/x/xiangchl/setup/setup_lsst_dp2.bash; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1;"
+    scheduler_options: |
+      #SBATCH --module=cvmfs
+    monitorEnable: false

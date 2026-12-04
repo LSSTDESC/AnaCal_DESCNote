@@ -34,7 +34,22 @@ Software: **AnaCal v0.8.2**, **xlens v0.8.2**.
 Deep-field sims use the wide sim's code and saved configs (AnaCal `2472d0f`,
 xlens `52f18f5`; systematics xlens `06fc44d` + `e82a0a3`)
 
-Pipelines in `pipelines/`. Band weights are FIXED survey-wide (r 0.2735, i
+Pipelines in `pipelines/`: each `bps_*.yaml` (slurm/parsl settings, collections,
+tracts) runs an `anacal_*.yaml` pipeline; `cmd_*.sh` record the actual submit
+commands. Simulation files:
+
+| stage | bps (wide / deep) | pipeline |
+|---|---|---|
+| sim | [`bps_sim_measure_flagship.yaml`](pipelines/bps_sim_measure_flagship.yaml) (+ `_resume`) / [`bps_sim_measure_flagship_deep_fields.yaml`](pipelines/bps_sim_measure_flagship_deep_fields.yaml) | [`anacal_sim_measure_flagship.yaml`](pipelines/anacal_sim_measure_flagship.yaml) |
+| sim merge | [`bps_merge_sim_flagship.yaml`](pipelines/bps_merge_sim_flagship.yaml) / [`bps_merge_sim_flagship_deep_fields.yaml`](pipelines/bps_merge_sim_flagship_deep_fields.yaml) | [`anacal_merge_sim_flagship.yaml`](pipelines/anacal_merge_sim_flagship.yaml) |
+| sim vs obs | [`bps_compare_sim_obs.yaml`](pipelines/bps_compare_sim_obs.yaml) / — | [`anacal_compare_sim_obs.yaml`](pipelines/anacal_compare_sim_obs.yaml) |
+| sim systematics (deep) | `DP2-v1/pipelines/bps_systematics_deep_fields.yaml` on CFS | `DP2-v1/pipelines/anacal_systematics.yaml` |
+
+The two deep-field bps files were reconstructed on 2026-12-04 from the butler
+record of the 2026-11-05 runs (originals not saved); their slurm resources are
+not the original ones.
+
+Band weights are FIXED survey-wide (r 0.2735, i
 0.5373, z 0.1892 — the HSC values (need to update)); detection is the r,i,z
 coadd with anacal's own per-cell inverse-variance weights.
 

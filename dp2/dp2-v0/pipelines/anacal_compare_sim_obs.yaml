@@ -1,0 +1,25 @@
+description: >
+  Compare the flagship SIM and the observed (real data) merged catalogs of
+  each tract with 1-D and 2-D histograms, under the figures2 basic selection.
+
+  CompareSimObsTask applies the same cluster-test cut as the shear diagnostics
+  to both catalogs and bins the HIST_BINS (1-D) and HIST2D_BINS (2-D)
+  registries for each, writing one sim_obs_hist_stats table of bin counts
+  tagged by source ("sim"/"obs"). Plots are derived downstream (1-D rows have
+  iy=-1; 2-D rows carry the ix,iy grid).
+
+tasks:
+  compareSimObs:
+    class: xlens.analysis.compare_sim_obs.CompareSimObsTask
+    config:
+      survey: "lsst"
+      # figures2 (DP2 diagnostics2) selection
+      mag_max: 24.0
+      snr_min: 10.0
+      esq_max: 0.16
+      n_mask_base_max: 0.035
+      trace_min: 0.15
+      psf_fwhm_max: 0.0
+      flux_err_max_bands: {"r": 200.0, "i": 400.0, "z": 600.0}
+      connections.simName: "sim_flagship_anacal"
+      connections.obsName: "deep_coadd_cell_anacal"
