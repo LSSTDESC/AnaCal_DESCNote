@@ -75,6 +75,7 @@ errors over the 100 realisations, with R_sel recomputed each time.
 | `measure_selection_bias.py` | stacks the catalogs, applies the cut, estimates the three profiles and draws the figure |
 | `build_txpipe_inputs.py` | writes the TXPipe AnaCal shear catalog and a one-cluster catalog of a case to `<case>/txpipe/`; `--nclusters 5` splits the realisations in five clusters 5° apart, to `<case>/txpipe_5cl/` |
 | `measure_txpipe_bias.py` | the bias of the TXPipe profiles (g_T or ΔΣ), and of TXPipe's CLMM stack, shared by the two TXPipe folders |
+| `planck18_cosmology.yml` | Planck18 in TXPipe's fiducial-cosmology format, the cosmology of the two TXPipe folders |
 | [`txpipe_samez/`](txpipe_samez/README.md) | the same_z catalogs through the TXPipe AnaCal cluster stages, and their bias per radial bin and for all radii |
 | [`txpipe_ztrue/`](txpipe_ztrue/README.md) | the z_true catalogs through the TXPipe AnaCal cluster stages (ΔΣ, Σcrit⁻² weights), and their bias |
 
