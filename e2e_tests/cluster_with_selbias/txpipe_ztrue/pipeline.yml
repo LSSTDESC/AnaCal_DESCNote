@@ -1,0 +1,33 @@
+# The z_true selection-bias simulations through the TXPipe AnaCal cluster stages.
+# A template: run_txpipe.sh fills in @INPUTS@ (txpipe/ or txpipe_5cl/ of the simulations)
+# and @HERE@ (this folder), and gives the config and the output folder on the ceci
+# command line.
+site:
+    name: local
+launcher:
+    name: mini
+    interval: 1.0
+modules: >
+    txpipe
+    txpipe.extensions
+python_paths: []
+stages:
+  - name: TXAnacalSelection
+  - name: TXSimpleRedshiftSourceTomography
+  - name: TXComputeShearCalibrationAnacal
+  - name: CLClusterBinningRedshiftRichness
+  - name: CLClusterSourceSelect
+  - name: CLClusterShearCalibrator
+  - name: CLClusterEnsembleProfiles
+output_dir: ./output
+config: ./config_per_rbin.yml
+inputs:
+    # built by ../build_txpipe_inputs.py --case z_true [--nclusters 5]
+    shear_catalog: @INPUTS@/shear_catalog.hdf5
+    cluster_catalog: @INPUTS@/cluster_catalog.hdf5
+    # Planck18, the cosmology the simulations lens with
+    fiducial_cosmology: @HERE@/../planck18_cosmology.yml
+    source_photoz_pdfs: none
+resume: false
+log_dir: ./output/logs
+pipeline_log: ./output/log.txt

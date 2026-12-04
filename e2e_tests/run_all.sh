@@ -1,13 +1,14 @@
 #!/bin/bash
 # Reproduce every result in this folder from scratch: the three simulation
-# tests, their measurements and figures, the TXPipe chain and the
-# selection-bias tests.
+# tests, their measurements and figures, the TXPipe chain, the
+# selection-bias tests and their TXPipe cluster-stage runs.
 #
 # Needs an environment with the LSST stack and an installed xlens that has
 # the external-detection edge cut and the external_detection_id_column
 # option (see "Setting up" in README.md), and
 #   CATSIM_DIR  folder with OneDegSq.fits
-#   TXPIPE_DIR  TXPipe checkout (see cluster_same_z/txpipe/run_gammat.sh)
+#   TXPIPE_DIR  TXPipe checkout (see cluster_same_z/txpipe/run_gammat.sh and
+#               the run_txpipe.sh scripts)
 set -e
 E=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 : "${CATSIM_DIR:?set CATSIM_DIR to the folder holding OneDegSq.fits}"
@@ -37,5 +38,15 @@ if [ -z "$SKIP_SELECTION" ]; then
         done
         wait
         python "$E/cluster_with_selbias/measure_selection_bias.py" --case $c
+    done
+    # the same catalogs through the TXPipe cluster stages, as one cluster and
+    # stacked as five (about two minutes per run)
+    for c in same_z z_true; do
+        S="$E/cluster_with_selbias/$c"
+        T=$([ $c = same_z ] && echo "$E/cluster_with_selbias/txpipe_samez" || echo "$E/cluster_with_selbias/txpipe_ztrue")
+        python "$E/cluster_with_selbias/build_txpipe_inputs.py" --case $c
+        python "$E/cluster_with_selbias/build_txpipe_inputs.py" --case $c --nclusters 5
+        SIMS="$S" INPUTS="$S/txpipe" bash "$T/run_txpipe.sh"
+        SIMS="$S" INPUTS="$S/txpipe_5cl" bash "$T/run_txpipe.sh"
     done
 fi

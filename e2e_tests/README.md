@@ -11,12 +11,16 @@ merge steps as on real data, and check that the lensing signal can be recovered.
 | [`constant_shear/`](constant_shear/README.md) | constant shear, g1 = ±0.02 | multiplicative and additive bias m, c | m = +1.7×10⁻⁴ |
 | [`cluster_same_z/`](cluster_same_z/README.md) | NFW halo, all sources at z = 1 | tangential shear in radial bins | m = −4.1×10⁻⁴ ± 0.2×10⁻⁴ over 60–408″ |
 | [`cluster_z_true/`](cluster_z_true/README.md) | NFW halo, sources at their catalog redshifts | excess surface density ΔΣ in radial bins | m = −5.4×10⁻⁴ ± 0.3×10⁻⁴ over 60–408″ |
-| [`cluster_with_selbias/`](cluster_with_selbias/README.md) | the two NFW cases, galaxies with their catalog shapes, cut at i < 25.5 | selection-bias correction of g_T and ΔΣ_T | same z: m = −8.4×10⁻³ before, −0.2×10⁻³ ± 0.7×10⁻³ after; true z: −10.8×10⁻³ before, −0.4×10⁻³ ± 1.1×10⁻³ after |
+| [`cluster_with_selbias/`](cluster_with_selbias/README.md) | the two NFW cases, galaxies with their catalog shapes, cut at i < 25.5 | selection-bias correction of g_T and ΔΣ_T | same z: m = −8.3×10⁻³ before, −0.1×10⁻³ ± 0.6×10⁻³ after; true z: −10.8×10⁻³ before, −0.4×10⁻³ ± 1.1×10⁻³ after |
 
 Each folder has its own README with the setup, the estimator, the files
 and the numbers. `cluster_same_z` is also taken through TXPipe (ingest,
 selection, calibration, gamma_t); that lives in
-[`cluster_same_z/txpipe/`](cluster_same_z/txpipe/README.md).
+[`cluster_same_z/txpipe/`](cluster_same_z/txpipe/README.md). The
+selection-bias simulations go through the TXPipe AnaCal cluster stages, with
+one cluster and stacked as five, in
+[`cluster_with_selbias/txpipe_samez/`](cluster_with_selbias/txpipe_samez/README.md) (g_T) and
+[`cluster_with_selbias/txpipe_ztrue/`](cluster_with_selbias/txpipe_ztrue/README.md) (ΔΣ with Σcrit⁻² weights).
 
 ## Cluster profiles
 
@@ -139,8 +143,9 @@ stages also need the `sacc` and `parallel_statistics` Python packages.
 
 `run_all.sh` reproduces everything from scratch: the three simulations,
 their measurements and figures and the TXPipe chain (about four minutes
-on three cores), then the selection-bias tests (about 50 minutes more;
-`SKIP_SELECTION=1` leaves them out).
+on three cores), then the selection-bias tests and their TXPipe
+cluster-stage runs (about an hour more; `SKIP_SELECTION=1` leaves them
+out).
 
 ```bash
 export CATSIM_DIR=/path/to/catsim_test       # folder with OneDegSq.fits
@@ -149,8 +154,10 @@ export TXPIPE_DIR=/path/to/TXPipe            # for the TXPipe chain
 ```
 
 The steps can also be run one at a time; each test has a run script and a
-measurement script, and every run script takes `--npix` (inner patch
-size), `--seed`, `--outdir` and `--no-save-images`:
+measurement script. The run scripts of the three round-galaxy tests take
+`--npix` (inner patch size), `--seed`, `--outdir` and `--no-save-images`;
+`run_selection_sims.py` takes `--npix`, `--seed-start`, `--nseed` and
+`--outdir`:
 
 ```bash
 python constant_shear/run_constant_shear.py
@@ -163,7 +170,13 @@ python cluster_z_true/measure_delta_sigma.py
 python cluster_same_z/txpipe/compare_gammat.py
 python cluster_with_selbias/run_selection_sims.py --case same_z   # also z_true
 python cluster_with_selbias/measure_selection_bias.py --case same_z
+python cluster_with_selbias/build_txpipe_inputs.py --case same_z [--nclusters 5]
+SIMS=$PWD/cluster_with_selbias/same_z bash cluster_with_selbias/txpipe_samez/run_txpipe.sh
+SIMS=$PWD/cluster_with_selbias/z_true bash cluster_with_selbias/txpipe_ztrue/run_txpipe.sh   # after --case z_true
 ```
 
-Only scripts, READMEs and the four profile figures are kept under version
-control; catalogs, exposures and TXPipe outputs are regenerated.
+The two `run_txpipe.sh` scripts default `SIMS` to the NERSC copies of the
+simulations; `INPUTS=$SIMS/txpipe_5cl` runs the five-cluster inputs.
+
+Only scripts, configs, READMEs and the figures shown in the READMEs are
+kept under version control; catalogs, exposures and TXPipe outputs are regenerated.

@@ -8,7 +8,8 @@ bins.
 
 The shared setup (tract, galaxies, images, truth detection, measurement
 and merge) is described in the [top-level README](../README.md). This test
-is not run through TXPipe.
+is not run through TXPipe; the true-redshift selection-bias simulations
+are, in [`../cluster_with_selbias/txpipe_ztrue/`](../cluster_with_selbias/txpipe_ztrue/README.md).
 
 ## Lens and sources
 

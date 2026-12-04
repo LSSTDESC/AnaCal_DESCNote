@@ -73,8 +73,10 @@ errors over the 100 realisations, with R_sel recomputed each time.
 | --- | --- |
 | `run_selection_sims.py` | for each seed: builds the lensed truth catalog, simulates, measures and merges the tract for both rotations, and writes `catalog/seed_<seed>.fits` |
 | `measure_selection_bias.py` | stacks the catalogs, applies the cut, estimates the three profiles and draws the figure |
-| `build_txpipe_inputs.py` | writes the TXPipe AnaCal shear catalog and a one-cluster catalog of a case to `<case>/txpipe/` |
+| `build_txpipe_inputs.py` | writes the TXPipe AnaCal shear catalog and a one-cluster catalog of a case to `<case>/txpipe/`; `--nclusters 5` splits the realisations in five clusters 5° apart, to `<case>/txpipe_5cl/` |
+| `measure_txpipe_bias.py` | the bias of the TXPipe profiles (g_T or ΔΣ), and of TXPipe's CLMM stack, shared by the two TXPipe folders |
 | [`txpipe_samez/`](txpipe_samez/README.md) | the same_z catalogs through the TXPipe AnaCal cluster stages, and their bias per radial bin and for all radii |
+| [`txpipe_ztrue/`](txpipe_ztrue/README.md) | the z_true catalogs through the TXPipe AnaCal cluster stages (ΔΣ, Σcrit⁻² weights), and their bias |
 
 ```bash
 python run_selection_sims.py --case same_z|z_true [--seed-start 0] [--nseed 100]
@@ -109,8 +111,8 @@ sample). The bottom panel shows the cross component of all three.
 | --- | --- | --- |
 | R_sel / mean shear response | −0.82% ± 0.05% | −1.04% ± 0.08% |
 | m, no selection | −0.5×10⁻³ ± 0.2×10⁻³ | −0.6×10⁻³ ± 0.2×10⁻³ |
-| m, selected, uncorrected | −8.4×10⁻³ ± 0.7×10⁻³ | −10.8×10⁻³ ± 1.0×10⁻³ |
-| m, selected, corrected | −0.2×10⁻³ ± 0.7×10⁻³ | −0.4×10⁻³ ± 1.1×10⁻³ |
+| m, selected, uncorrected | −8.3×10⁻³ ± 0.7×10⁻³ | −10.8×10⁻³ ± 1.0×10⁻³ |
+| m, selected, corrected | −0.1×10⁻³ ± 0.6×10⁻³ | −0.4×10⁻³ ± 1.1×10⁻³ |
 
 (all radii, 60–408″; the no-selection value is the small bias of the
 round-galaxy tests.)
@@ -127,7 +129,7 @@ round-galaxy tests.)
 | 157–215 | 21,218 | −6.7 ± 2.0 | +1.5 ± 1.9 |
 | 215–297 | 40,247 | −8.1 ± 1.4 | +0.1 ± 1.3 |
 | 297–408 | 75,921 | −9.7 ± 1.4 | −1.5 ± 1.3 |
-| all | 159,396 | −8.4 ± 0.7 | −0.2 ± 0.7 |
+| all | 159,396 | −8.3 ± 0.7 | −0.1 ± 0.6 |
 
 ### True redshifts: ΔΣ_T
 
@@ -136,7 +138,7 @@ round-galaxy tests.)
 | Radius (arcsec) | Selected | m uncorrected (10⁻³) | m corrected (10⁻³) |
 | --- | --- | --- | --- |
 | 60–83 | 3,597 | −18.1 ± 5.6 | −8.7 ± 5.7 |
-| 83–114 | 6,708 | −5.9 ± 2.8 | +4.1 ± 3.0 |
+| 83–114 | 6,708 | −5.9 ± 2.8 | +4.0 ± 3.0 |
 | 114–157 | 11,676 | −7.8 ± 2.4 | +2.5 ± 2.5 |
 | 157–215 | 21,209 | −9.5 ± 2.4 | +1.0 ± 2.5 |
 | 215–297 | 40,226 | −11.1 ± 2.2 | −0.6 ± 2.2 |

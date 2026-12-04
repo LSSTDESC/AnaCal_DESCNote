@@ -1,7 +1,7 @@
-# The same_z selection-bias simulations through the TXPipe AnaCal cluster
-# stages. Run from the TXPipe checkout (fiducial_cosmology is relative to it),
-# with config=config_per_rbin.yml or config=config_all_rbin.yml and the output
-# folder given on the ceci command line (see README.md).
+# The same_z selection-bias simulations through the TXPipe AnaCal cluster stages.
+# A template: run_txpipe.sh fills in @INPUTS@ (txpipe/ or txpipe_5cl/ of the simulations)
+# and @HERE@ (this folder), and gives the config and the output folder on the ceci
+# command line.
 site:
     name: local
 launcher:
@@ -19,14 +19,15 @@ stages:
   - name: CLClusterSourceSelect
   - name: CLClusterShearCalibrator
   - name: CLClusterEnsembleProfiles
-output_dir: ./output_txpipe_samez
+output_dir: ./output
 config: ./config_per_rbin.yml
 inputs:
-    # built by ../build_txpipe_inputs.py --case same_z
-    shear_catalog: /global/cfs/cdirs/desc-wl/projects/anacal/image_test_sim_e2e/selection_bias/same_z/txpipe/shear_catalog.hdf5
-    cluster_catalog: /global/cfs/cdirs/desc-wl/projects/anacal/image_test_sim_e2e/selection_bias/same_z/txpipe/cluster_catalog.hdf5
-    fiducial_cosmology: ./data/fiducial_cosmology.yml
+    # built by ../build_txpipe_inputs.py --case same_z [--nclusters 5]
+    shear_catalog: @INPUTS@/shear_catalog.hdf5
+    cluster_catalog: @INPUTS@/cluster_catalog.hdf5
+    # Planck18, the cosmology the simulations lens with
+    fiducial_cosmology: @HERE@/../planck18_cosmology.yml
     source_photoz_pdfs: none
 resume: false
-log_dir: ./output_txpipe_samez/logs
-pipeline_log: ./output_txpipe_samez/log.txt
+log_dir: ./output/logs
+pipeline_log: ./output/log.txt

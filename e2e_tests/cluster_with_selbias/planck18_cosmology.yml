@@ -1,0 +1,35 @@
+# Planck18 (astropy), the cosmology the selection-bias simulations lens with, in TXPipe's fiducial_cosmology format.
+# TXPipe's to_ccl reads Omega_c, Omega_b, h, n_s, sigma8, A_s, Omega_k, Neff, w0, wa only (no neutrino mass,
+# CCL's T_CMB): Omega_c = Om0 - Ob0 puts the 0.06 eV neutrinos into the matter.
+Omega_c: 0.26069
+Omega_b: 0.04897
+Omega_m: 0.30966
+Omega_k: 0.0
+k_sign: 0
+w0: -1.0
+wa: 0.0
+H0: 67.66
+h: 0.6766
+Neff: 3.046
+N_nu_mass: 0
+N_nu_rel: 3.046
+sum_nu_masses: 0.0
+Omega_n_mass: 0.0
+Omega_n_rel: 3.391021e-05
+A_s: nan
+n_s: 0.9665
+Omega_g: 4.901957e-05
+T_CMB: 2.7255
+bcm_log10Mc: 14.07918
+bcm_etab: 0.5
+bcm_ks: 55.0
+mu_0: 0.0
+sigma_0: 0.0
+sigma8: 0.8102
+Omega_l: 0.69034
+z_star: nan
+has_mgrowth: 0
+nz_mgrowth: 0
+c1_mg: 1.0
+c2_mg: 1.0
+lambda_mg: 0.0

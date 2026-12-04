@@ -207,6 +207,6 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
-*.png
 dp1-v2/results
 */results
+*.png

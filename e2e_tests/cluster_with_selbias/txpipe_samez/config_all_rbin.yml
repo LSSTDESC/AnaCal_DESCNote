@@ -1,6 +1,10 @@
-# same_z through the TXPipe AnaCal cluster stages, one shear response for all radial bins.
+# same_z through the TXPipe AnaCal cluster stages: g_T, uniform weights, one shear response for all radial bins.
 global:
     chunk_rows: 200000
+    # g_T with uniform weights, in the profiles and their response
+    delta_sigma: false
+    redshift_weight_criterion: none
+    catalog_redshift_column: mean_z
 
 TXAnacalSelection:
     bands: [i]
@@ -10,9 +14,10 @@ TXAnacalSelection:
     emax: 0.5
     mask_threshold: 0.04
 
+# one source bin holding every redshift
 TXSimpleRedshiftSourceTomography:
     redshift_col: mean_z
-    source_zbin_edges: [0.1, 3.0]
+    source_zbin_edges: [0.0, 10.0]
 
 TXComputeShearCalibrationAnacal:
     delta_gamma: 0.02
@@ -24,10 +29,11 @@ CLClusterBinningRedshiftRichness:
 CLClusterSourceSelect:
     use_radius: false
     max_angle: 7.0          # arcmin, beyond r_max
-    delta_z: 0.1
-    redshift_cut_criterion: mean_z
+    delta_z: 0.0            # every source behind the lens, as measure_selection_bias.py
+    redshift_cut_criterion: catalog_redshift
     use_true_shear: false
     require_tomo_bin: true
+    variant_pairs: true     # the pairs of each sheared selection, for the selection response
 
 CLClusterShearCalibrator:
     r_min: 1.0              # arcmin: the bins of measure_selection_bias.py, 60" - 408.1"
@@ -35,7 +41,7 @@ CLClusterShearCalibrator:
     nbins: 6
     bin_units: arcmin
     radial_calibration: false
-    n_bootstrap: 0          # one cluster
+    n_bootstrap: 0
     delta_gamma: 0.02
 
 CLClusterEnsembleProfiles:
@@ -43,8 +49,7 @@ CLClusterEnsembleProfiles:
     r_max: 6.801666666666667
     nbins: 6
     bin_units: arcmin
-    shear_calibration: cluster
-    redshift_weight_criterion: mean_z
+    shear_calibration: cluster_stack
+    cov_type: sample_covariance    # of the stack, over its clusters (none with one cluster)
     coordinate_system: euclidean   # reproduces the tangential shear of the sims
     use_true_shear: false
-    delta_sigma: false

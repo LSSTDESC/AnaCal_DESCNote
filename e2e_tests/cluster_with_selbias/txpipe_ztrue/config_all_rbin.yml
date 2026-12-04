@@ -1,0 +1,56 @@
+# z_true through the TXPipe AnaCal cluster stages: DeltaSigma, Sigma_crit^-2 weights, one shear response for all radial bins.
+global:
+    chunk_rows: 200000
+    # DeltaSigma: the profiles and their response use the same Sigma_crit^-2 weights,
+    # from the true redshift of each source (mean_z, and mean_z_1p ... for the sheared versions)
+    delta_sigma: true
+    redshift_weight_criterion: catalog_redshift
+    catalog_redshift_column: mean_z
+
+TXAnacalSelection:
+    bands: [i]
+    i_hi_cut: 25.5          # the cut of the sims, on mag_i and mag_i_1p ... mag_i_2m
+    s2n_min: 5.0            # the other cuts keep every object
+    T_min: 0.1
+    emax: 0.5
+    mask_threshold: 0.04
+
+# one source bin holding every redshift
+TXSimpleRedshiftSourceTomography:
+    redshift_col: mean_z
+    source_zbin_edges: [0.0, 10.0]
+
+TXComputeShearCalibrationAnacal:
+    delta_gamma: 0.02
+
+CLClusterBinningRedshiftRichness:
+    zedge: [0.2, 0.4]
+    richedge: [20., 100.]
+
+CLClusterSourceSelect:
+    use_radius: false
+    max_angle: 7.0          # arcmin, beyond r_max
+    delta_z: 0.0            # every source behind the lens, as measure_selection_bias.py
+    redshift_cut_criterion: catalog_redshift
+    use_true_shear: false
+    require_tomo_bin: true
+    variant_pairs: true     # the pairs of each sheared selection, for the selection response
+
+CLClusterShearCalibrator:
+    r_min: 1.0              # arcmin: the bins of measure_selection_bias.py, 60" - 408.1"
+    r_max: 6.801666666666667
+    nbins: 6
+    bin_units: arcmin
+    radial_calibration: false
+    n_bootstrap: 0
+    delta_gamma: 0.02
+
+CLClusterEnsembleProfiles:
+    r_min: 1.0
+    r_max: 6.801666666666667
+    nbins: 6
+    bin_units: arcmin
+    shear_calibration: cluster_stack
+    cov_type: sample_covariance    # of the stack, over its clusters (none with one cluster)
+    coordinate_system: euclidean   # reproduces the tangential shear of the sims
+    use_true_shear: false
