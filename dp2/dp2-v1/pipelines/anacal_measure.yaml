@@ -1,0 +1,62 @@
+description: >
+  AnaCal v1 MEASUREMENT on DP2 cell coadds (deep_coadd, CellCoadd storage):
+  r,i,z detection + forced FPFS, with SPECTRAL renoising.
+
+  Differences from the original, never-run fixed-kernel v1 config
+  (old_fixed_kernel_unrun/anacal_measure.yaml), following the
+  HSC PDR3 v2 production (process.py --sigma-arcsec -1 --psf-dilation 1.1
+  --renoise-mode spectral --renoise-c 0.1):
+    * anacal.sigma_arcsec = -1: kernels are PSF-derived per cell AND band
+      (old config: fixed 0.48), widened by psf_dilation = 1.1.
+    * fpfs.sigma_shapelets1 = 0.05: only a nominal floor; the forced kernel
+      is sqrt(2) x the band's PSF-derived width (kernel_size_from = psf).
+    * renoise_mode = spectral, renoise_c = 0.1. The second noise realization
+      is drawn from the tract-averaged noise correlation
+      deep_coadd_systematics_noisecorr_6bands_tractavg
+      (anacal_merge_systematics.yaml), so that collection must be in the
+      bps inCollection.
+    * fpfs.c0 left at the AnaCal default (30, the value the old config set by hand).
+    * flux_gauss_sigmas = [0.566, 0.65]: gauss1 is the current default
+      (0.4 sqrt(2)); gauss2 stays at 0.65 arcsec, the aperture the v0
+      FlexZBoost model (anacal_photoz.yaml) was trained on (the xlens
+      default is now 0.70).
+  Everything else is the xlens default at the time of the run.
+
+tasks:
+
+  measureCellCoadds:
+    class: xlens.processor.measure_cell_coadds.MeasureCellCoaddsPipe
+    config:
+      survey: "lsst"
+      bands: ["r", "i", "z"]
+      connections.cellCoadd: "deep_coadd"
+      detection_bands: ["r", "i", "z"]
+
+      anacal.npix: 64
+      anacal.bound: 5
+      anacal.sigma_arcsec: -1.0
+      anacal.psf_dilation: 1.1
+      anacal.snr_min: 5.0
+      anacal.num_epochs: 0
+      anacal.force_size: true
+      anacal.force_center: true
+      anacal.do_noise_bias_correction: true
+      anacal.do_fpfs: true
+      anacal.psf_model_type: "cell"
+
+      fpfs.npix: 64
+      fpfs.sigma_shapelets1: 0.05
+      fpfs.sigma_shapelets2: -1.0
+      fpfs.kmax_thres: 1.0e-12
+      fpfs.do_noise_bias_correction: true
+      fpfs.psf_model_type: "cell"
+      fpfs.shape_order: 2
+      fpfs.flux_gauss_sigmas: [0.565685, 0.65]
+
+      renoise_mode: "spectral"
+      renoise_c: 0.1
+
+      num_workers: 4
+      doPsfHsmMoments: true
+      # keep every row here; the selection is applied downstream
+      n_mask_base_max: 1.0

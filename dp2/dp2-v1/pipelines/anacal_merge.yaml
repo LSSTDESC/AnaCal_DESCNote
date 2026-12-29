@@ -1,0 +1,47 @@
+description: >
+  Merge the per-patch AnaCal catalogs into one per tract, WITH the FlexZBoost
+  photo-z joined in.
+
+  Same shape merge as anacal_merge.yaml (band-combined FPFS moments + WCS
+  distortion correction), with do_flexzboost enabled so the task also reads
+  the per-patch photo-z point catalogs and p(z) grids and writes:
+
+    * deep_coadd_cell_anacal_merged          -- the merged catalog: shape +
+      the photo-z point estimates (zmode/zbest/... for all 5 shear versions)
+      joined in by object_id (so downstream, e.g. TXPipe, reads photo-z from
+      this single catalog)
+    * deep_coadd_cell_anacal_flexzboost_pdfs -- p(z) as a qp.Ensemble
+      (interp), one PDF per surviving object, object_id carried in the
+      ensemble ancil, rows aligned to the merged catalog
+
+  Both products share one object_id ordering: the photo-z is reordered onto
+  the shape catalog and filtered to the same is_primary & wsel>1e-5 rows.
+
+  pz_zmax MUST match what photoZPipe wrote the PDFs with (z in [0,6], 601
+  bins); the grid is linspace(0, pz_zmax, nz) with nz taken from the pdf
+  width, so the qp xvals reproduce the photo-z grid exactly.
+
+  The optimal shape weight w_opt = f1(fpfs1_s2n) f2(esq) is folded into the
+  detection weight (2026-12-28): wsel <- wsel * w_opt and dwsel/dg <-
+  dwsel/dg * w_opt + wsel * dw_opt/dg; the shape columns stay unweighted.
+  Parameters fitted on the wide merge (150 tracts, half held out) with
+  |PSF e| < 0.10, |PSF e4| < 0.02 and colour |r-i|, |i-z| < 2: held-out
+  sigma_e 0.3345 -> 0.2912, N_eff x1.32.  Downstream summaries must NOT
+  apply shape_weight_params again.
+
+tasks:
+  mergePatches:
+    class: xlens.processor.merge.MergePipe
+    config:
+      bands: ["lsst_r", "lsst_i", "lsst_z"]
+      # per-object S/N^2 band weights (xlens default per_object_snr2_weights
+      # = true); these fixed values are only the fallback for rows whose
+      # S/N are unusable
+      band_weights: [0.2735, 0.5373, 0.1892]
+      fpfs_prefix: "fpfs1_"
+      do_wcs_correction: true
+      do_flexzboost: true
+      pz_zmax: 6.0
+      # w_opt [amp, alpha, snr0, beta, esq_scale], folded into wsel
+      shape_weight_params: [2.0729, 1.5216, 20.037, -0.0018244, 0.048917]
+      shape_weight_target: "wsel"

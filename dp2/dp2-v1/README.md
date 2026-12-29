@@ -1,0 +1,124 @@
+# DP2 AnaCal shear catalog — v1
+
+anacal/fpfs shear measurement on the LSST DP2 `deep_coadd` cell coadds, r/i/z,
+wide field: **757 tracts** (`|b_gal| > 20`, list in
+`DP2/tracts_galb20_ra10.txt` on CFS). Repo `dp2`, skymap `lsst_cells_v2`.
+
+Software: **AnaCal 0.8.6**, **xlens 0.8.6** (butler `packages`); the merge
+needs the xlens `MergePipe.shape_weight_target` option (2026-12-28).
+
+| document | contents |
+|---|---|
+| [null_tests.md](null_tests.md) | mean shear vs PSF (incl. 4th order), photometry, survey properties, shape, position |
+| [histograms.md](histograms.md) | 1-D and 2-D distributions under the default selection |
+
+## Changes from v0
+
+| | v0 | v1 |
+|---|---|---|
+| bright-star mask | not applied at image level | GAIA mask built per patch in `systematics` |
+| PSF moments | pixel² (fixed later in `merge_withz_updated`) | arcsec² |
+| photo-z | separate `merge_withz` | joined into `merge` (`zmode_*`, …) + p(z) |
+| dereddening | none | `a_lsst_{r,i,z}` columns; cuts on dereddened mags |
+| band-combined S/N | none | `fpfs1_s2n`, `fpfs1_ds2n_dg{1,2}` |
+| `<b>_n_inputs` | not in the wide merge | in the merge (cell index fixed) |
+| weight | `wsel` | `wsel` × w_opt (optimal shape weight, below) |
+| RA ≈ 0 strip | missing | included |
+
+## Collections
+
+| stage | collection | datasets |
+|---|---|---|
+| systematics | `u/xiangchl/anacal-v1/systematics` | 73,935 patches (mask, GAIA, PSF images) + 73,813 noise correlations |
+| merge systematics | `u/xiangchl/anacal-v1/merge_systematics` | 757 per-tract mean noise correlations |
+| measurement | `u/xiangchl/anacal-v1/measure` | 73,760 patch catalogs |
+| photo-z | `u/xiangchl/anacal-v1/photoz` | 73,760 patches (point estimates + p(z)) — FlexZBoost, riz gauss2, v0 model |
+| merge | `u/xiangchl/anacal-v1/merge` | 757 tracts × (catalog, p(z) `qp.Ensemble`), **137.07 M objects**, 254 columns, 824 GB |
+| diagnostics2 | `u/xiangchl/anacal-v1/diagnostics2` | 757 × (meanshear, hist) — [null tests](null_tests.md), [histograms](histograms.md) |
+
+Deep fields (43 tracts) are measured and shape-merged
+(`u/xiangchl/anacal-v1/deep_fields/merge_shape`) but have no photo-z or
+diagnostics yet. No v1 image simulation yet.
+
+Pipelines in `pipelines/`: each `bps_*.yaml` runs an `anacal_*.yaml`;
+`cmd_*.sh` record the submits; `run_diagnostics2.sh` runs bin ranges →
+diagnostics2 → export → plots → footprint maps.
+
+## Shape catalog
+
+Same columns as [v0](../dp2-v0/README.md#shape-catalog), plus:
+
+| column | meaning |
+|---|---|
+| `fpfs1_s2n`, `fpfs1_ds2n_dg{1,2}` | band-combined FPFS S/N and its response |
+| `a_lsst_{r,i,z}` | Galactic extinction [mag]; subtract from `*_mag_gauss2` |
+| `zmode/zbest/z025/…` × `_0/_1p/_1m/_2p/_2m` | FlexZBoost point estimates, 5 shear versions |
+| `<b>_n_inputs` | per-band visit count |
+
+## Optimal weight
+
+`wsel` already includes w_opt = f1(`fpfs1_s2n`) · f2(`esq`), with
+f1 = A (s/50)^β / (1 + (s₀/s)^α) and f2 = exp(−esq / esq_scale),
+parameters [A, α, s₀, β, esq_scale] = [2.0729, 1.5216, 20.037, −0.0018244,
+0.048917] fitted on the wide merge. `dwsel_dg` carries its response
+(`dwsel_dg ← dwsel_dg · w_opt + wsel · dw_opt/dg`); the shape columns are
+unweighted. **Do not apply w_opt again downstream.**
+
+## Per-object shear
+
+As in [v0](../dp2-v0/README.md#per-object-shear): e = w ε,
+R = w ∂ε/∂g + ε ∂w/∂g, g = e / ⟨R⟩ with the ensemble mean. The response of
+the hard cuts below is **not** included.
+
+## Selection (diagnostics2)
+
+| group | cut | keeps alone |
+|---|---|---|
+| basic | `lsst_i_mag_gauss2` (dereddened) < 24 | 75.87% |
+| basic | `lsst_i_s2n_fpfs1` > 10 | 41.90% |
+| basic | `fpfs1_s2n` < 800 | 99.88% |
+| basic | `n_mask_base` < 0.035 | 80.62% |
+| basic | trace (m00+m20)/m00 > 0.15 | 62.65% |
+| colour | \|r−i\| < 2 / \|i−z\| < 2 | 98.89% / 98.52% |
+| PSF ellipticity | \|e1\|, \|e2\| < 0.10 in **all** of r,i,z | 94.47% |
+| PSF 4th order | \|e4_1\|, \|e4_2\| < 0.025 in all of r,i,z | 86.50% |
+| flux error | `flux_gauss2_err` < 200 (r) / 270 (i) / 600 (z) nJy | 89.31% / 82.95% / 93.56% |
+| | **all combined** | **14.90%** (20.43 M of 137.07 M) |
+
+No |ε| cut: f2 already down-weights large |ε|. The S/N < 800 cut removes
+stars, bright galaxies and blends: 0.12% of the merged catalog, 0.5% of
+the sample passing the other cuts, carrying ⟨γ⟩ ≈ (−0.005, +0.007).
+
+## Number and shape noise vs v0
+
+Each version under its own current diagnostics2 selection, all tracts;
+σ = std(w ε)/⟨R⟩ per component, averaged over the two; jackknife over tracts.
+
+| | tracts | N | σ | N / σ² |
+|---|---|---|---|---|
+| v0 (`wsel`) | 820 | 20.73 M | 0.346 ± 0.003 | 1.73 × 10⁸ |
+| v1 (`wsel` × w_opt) | 757 | 20.43 M | 0.290 ± 0.001 | 2.43 × 10⁸ (×1.40) |
+
+## Footprint
+
+Galaxy number density under the default selection (773 deg²: pixels with
+fracdet ≥ 0.5 in the shear mask, b < −25°). Density varies across the field (lower
+towards the Galactic plane at RA ≈ 295–305°); no cosmic-variance model is
+applied yet.
+
+![galaxy number density](./figures2/footprint/ngal_cut.png)
+
+Whole merged catalog, and the mean shape response ∂ε/∂g under the selection:
+
+![galaxy number density, all](./figures2/footprint/ngal_all.png)
+![mean shape response](./figures2/footprint/response_cut.png)
+
+## Open issues
+
+* ⟨γ₁⟩ = (−0.36 ± 0.87) × 10⁻⁴, ⟨γ₂⟩ = (+2.91 ± 0.84) × 10⁻⁴ over the
+  whole sample; ⟨γ₂⟩ shows no trend with magnitude, S/N or PSF FWHM
+  (χ² p ≥ 0.15).
+* γ₁ vs r-band PSF e4_1 slope −0.043 ± 0.010; needs a 4th-order leakage term.
+* Trends with dec (γ₁), z PSF e1 (γ₁), z PSF e4_2 (γ₂) and r `n_inputs`
+  (γ₁) at p < 0.01, without cosmic variance from simulations and without
+  the correlation between bins (see [null tests](null_tests.md)).

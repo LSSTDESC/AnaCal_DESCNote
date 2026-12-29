@@ -1,0 +1,19 @@
+description: >
+  Average the per-patch cell-systematics noise correlation into one
+  tract-level array.
+
+  BuildCellSystematicsTask writes one (6, npix, npix) noise-correlation array
+  per patch (deep_coadd_cell_systematics_noisecorr_6bands, band slots ordered
+  ugrizy). This task stacks every patch of a tract and writes the per-band mean
+  over the patches that carry each band:
+
+    * deep_coadd_systematics_noisecorr_6bands_tractavg -- (6, npix, npix)
+
+  Averages only over patches with a non-zero slot for that band, so the unused
+  slots (u, g, y for an r/i/z run) and any partial-coverage tract stay well
+  defined instead of being diluted by structural zeros.
+
+tasks:
+  mergeSystematics:
+    class: xlens.processor.merge_systematics.MergeSystematicsTask
+    config: {}
