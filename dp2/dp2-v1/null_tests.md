@@ -60,3 +60,13 @@ v1 carries a per-band `n_inputs` (visit count) for the wide field too.
 
 ![mean shear vs trace and |ε|](./figures2/meanshear_shape.png)
 ![mean shear vs position](./figures2/meanshear_position.png)
+
+### Clusters (positive control)
+
+As in v0: 49 SZ/X-ray clusters (M200m > 4×10¹⁴ M☉, 0.08 < z < 0.20)
+around the default-selection sources (20.43 M), bootstrap over tracts
+(`pipelines/submit_cluster_v1.sh`). Tangential amplitude blinded;
+cross shear χ²/dof = 15.1/14 (p = 0.37).
+
+![$\gamma$](./figures2/cluster_shear_gamma.png)
+![$\theta \gamma$](./figures2/cluster_shear.png)

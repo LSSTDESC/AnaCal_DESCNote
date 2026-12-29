@@ -1,0 +1,16 @@
+description: >
+  DP2 AnaCal v1, 43 DEEP-field tracts: merge the per-patch Flagship SIM
+  catalogs into one per tract -> sim_flagship_anacal_merged. Same as the deep
+  data merge (anacal_merge_shape.yaml, deep_fields/merge_shape): band weights
+  and WCS correction, NO w_opt (that data merge predates it), no photo-z.
+
+tasks:
+  mergePatches:
+    class: xlens.processor.merge.MergePipe
+    config:
+      connections.inputName: "sim_flagship"
+      bands: ["lsst_r", "lsst_i", "lsst_z"]
+      band_weights: [0.2735, 0.5373, 0.1892]
+      fpfs_prefix: "fpfs1_"
+      do_wcs_correction: true
+      do_flexzboost: false

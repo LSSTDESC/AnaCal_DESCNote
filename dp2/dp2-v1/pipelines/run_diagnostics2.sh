@@ -1,5 +1,5 @@
 #!/bin/bash
-# default null test (v1 wide, w_opt in the merged wsel): bin ranges -> bps diagnostics2 -> export -> plots -> footprint maps
+# default null test (v1 wide, w_opt in the merged shape columns): bin ranges -> bps diagnostics2 -> export -> plots -> footprint maps
 source ~/setup/setup_lsst_dp2.bash
 export PYTHONPATH=/global/u2/x/xiangchl/superonion/code/xlens:$PYTHONPATH
 set -euo pipefail

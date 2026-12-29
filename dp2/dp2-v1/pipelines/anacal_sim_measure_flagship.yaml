@@ -1,0 +1,74 @@
+description: >
+  DP2 AnaCal v1: Flagship image simulation + AnaCal measurement on the 757
+  wide tracts, measured EXACTLY as the v1 data (anacal_measure.yaml).
+
+  MeasureCoaddsPipe in use_sim mode does not read a coadd. Per patch/band it
+  draws the Flagship galaxies (flagship_truthCatalog_patch, outer bbox + 30"),
+  convolves with the measured PSF (deep_coadd_cell_systematics_psfcentered_6bands),
+  adds correlated noise from the TRACT-AVERAGED noise correlation
+  (deep_coadd_systematics_noisecorr_6bands_tractavg, merge_systematics; also
+  used for the noise variances and the renoising, as in the data), applies
+  the systematics mask
+  (deep_coadd_cell_systematics_mask_rle), then runs anacal detection + forced
+  FPFS -> sim_flagship_anacal_catalog.
+
+  Measurement settings copied from the v1 data measurement: PSF-derived
+  kernels per cell and band (sigma_arcsec -1, psf_dilation 1.1), forced
+  kernel floor sigma_shapelets1 0.05, spectral renoising c = 0.1 (from the
+  tract-averaged noise correlation, as in the data),
+  flux_gauss_sigmas [0.566, 0.65], shape_order 2, cell PSF model.
+
+  Simulator as the v0 wide sim: native Flagship shapes and profiles
+  (force_isotropic false), zero point 31.4 (nJy), real PSF, image noise on.
+
+tasks:
+  measureSim:
+    class: xlens.processor.measure_coadds.MeasureCoaddsPipe
+    config:
+      use_sim: true
+      survey: "lsst"
+      sim_bands: ["r", "i", "z"]
+      detection_bands: ["r", "i", "z"]
+
+      connections.catName: "flagship"
+      connections.inputName: "deep_coadd_cell"
+      connections.outName: "sim_flagship"
+
+      simulator.galaxy_type: "flagship2025"
+      simulator.survey_name: "lsst"
+      # DP2 deep_coadd is in nJy (AB zero point 31.4), as is the measured
+      # noise correlation; galaxies must be drawn at the same zero point
+      simulator.mag_zero: 31.4
+      simulator.use_real_psf: true
+      simulator.draw_image_noise: true
+      simulator.noiseId: 0
+      simulator.force_isotropic: false
+
+      # --- identical to anacal_measure.yaml (v1 data) ---
+      anacal.npix: 64
+      anacal.bound: 5
+      anacal.sigma_arcsec: -1.0
+      anacal.psf_dilation: 1.1
+      anacal.snr_min: 5.0
+      anacal.num_epochs: 0
+      anacal.force_size: true
+      anacal.force_center: true
+      anacal.do_noise_bias_correction: true
+      anacal.do_fpfs: true
+      anacal.psf_model_type: "cell"
+
+      fpfs.npix: 64
+      fpfs.sigma_shapelets1: 0.05
+      fpfs.sigma_shapelets2: -1.0
+      fpfs.kmax_thres: 1.0e-12
+      fpfs.do_noise_bias_correction: true
+      fpfs.psf_model_type: "cell"
+      fpfs.shape_order: 2
+      fpfs.flux_gauss_sigmas: [0.565685, 0.65]
+
+      renoise_mode: "spectral"
+      renoise_c: 0.1
+
+      num_workers: 4
+      doPsfHsmMoments: true
+      n_mask_base_max: 1.0

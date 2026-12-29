@@ -1,0 +1,37 @@
+# DP2 AnaCal v1, 43 DEEP-field tracts: sim vs obs histograms (v1 default cuts, no dereddening)
+#   source ~/setup/setup_lsst_dp2.bash
+#   cd /global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v1/pipelines
+#   nohup bps submit bps_compare_sim_obs_deep_fields.yaml > ../logs/bps_compare_sim_obs_deep_fields.log 2>&1 &
+
+pipelineYaml: "/global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v1/pipelines/anacal_compare_sim_obs_deep_fields.yaml"
+
+payload:
+  payloadName: dp2_anacal_v1_sim_obs_compare_deep_fields
+  butlerConfig: dp2
+  inCollection: "u/xiangchl/anacal-v1/deep_fields/sim_flagship_merged,u/xiangchl/anacal-v1/deep_fields/merge_shape"
+  output: "u/xiangchl/anacal-v1/deep_fields/sim_obs_compare"
+  dataQuery: "skymap = 'lsst_cells_v2' AND tract IN (2078,2079,2080,2233,2234,2235,2236,2237,2393,2394,2395,2396,2397,2558,2559,2560,2561,2562,2729,2730,4636,4637,4638,4847,4848,4849,4850,5062,5063,5064,5279,5280,5281,9569,9570,9571,9572,9812,9813,9814,10054,10055,10056)"
+
+numberOfRetries: 2
+requestMemory: 16000
+
+wmsServiceClass: lsst.ctrl.bps.parsl.ParslService
+computeSite: perlmutter
+
+parsl:
+  log_level: WARN
+
+site:
+  perlmutter:
+    class: lsst.ctrl.bps.parsl.sites.Slurm
+    nodes: 1
+    cores_per_node: 32
+    walltime: "00:30:00"
+    qos: debug
+    constraint: cpu
+    account: m3058
+    exclusive: true
+    commandPrefix: "source /global/u2/x/xiangchl/setup/setup_lsst_dp2.bash; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1;"
+    scheduler_options: |
+      #SBATCH --module=cvmfs
+    monitorEnable: false

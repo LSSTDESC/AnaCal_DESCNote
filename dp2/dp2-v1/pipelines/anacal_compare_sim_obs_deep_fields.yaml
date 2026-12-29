@@ -1,0 +1,35 @@
+description: >
+  DP2 AnaCal v1, 43 DEEP-field tracts: 1-D / 2-D histograms of the Flagship
+  SIM vs the observed shape merge (deep_fields/merge_shape) per tract ->
+  sim_obs_hist_stats, under the v1 default cuts (anacal_diagnostics2.yaml)
+  EXCEPT deredden false: the deep data merge has no photo-z, so no a_lsst_*
+  columns. Neither merge carries w_opt.
+
+tasks:
+  compareSimObs:
+    class: xlens.analysis.compare_sim_obs.CompareSimObsTask
+    config:
+      connections.simName: "sim_flagship_anacal"
+      connections.obsName: "deep_coadd_cell_anacal"
+
+      survey: "lsst"
+      mag_max: 24.0
+      mag_kind: "gauss2"
+      deredden: false
+      flux_err_kind: "gauss2"
+      snr_min: 10.0
+      snr_max: 800.0
+      snr_max_column: "fpfs1_s2n"
+      esq_max: 1.0e9
+      n_mask_base_max: 0.035
+      trace_min: 0.15
+      psf_fwhm_max: 0.0
+
+      color_abs_max: {"r-i": 2.0, "i-z": 2.0}
+      psf_e1_abs_max_bands: {"r": 0.10, "i": 0.10, "z": 0.10}
+      psf_e2_abs_max_bands: {"r": 0.10, "i": 0.10, "z": 0.10}
+      psf_e4_1_min_bands: {"r": -0.025, "i": -0.025, "z": -0.025}
+      psf_e4_1_max_bands: {"r": 0.025, "i": 0.025, "z": 0.025}
+      psf_e4_2_min_bands: {"r": -0.025, "i": -0.025, "z": -0.025}
+      psf_e4_2_max_bands: {"r": 0.025, "i": 0.025, "z": 0.025}
+      flux_err_max_bands: {"r": 200.0, "i": 270.0, "z": 600.0}

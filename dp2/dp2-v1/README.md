@@ -4,12 +4,13 @@ anacal/fpfs shear measurement on the LSST DP2 `deep_coadd` cell coadds, r/i/z,
 wide field: **757 tracts** (`|b_gal| > 20`, list in
 `DP2/tracts_galb20_ra10.txt` on CFS). Repo `dp2`, skymap `lsst_cells_v2`.
 
-Software: **AnaCal 0.8.6**, **xlens 0.8.6** (butler `packages`); the merge
-needs the xlens `MergePipe.shape_weight_target` option (2026-12-28).
+Software: **AnaCal 0.8.6** (commit `02d1769`), **xlens 0.8.6** (commit
+`c109465`, "dp2 version 1"; includes `MergePipe.shape_weight_target`, the
+tract-averaged noise correlation in the sims and the histogram w_opt option).
 
 | document | contents |
 |---|---|
-| [null_tests.md](null_tests.md) | mean shear vs PSF (incl. 4th order), photometry, survey properties, shape, position |
+| [null_tests.md](null_tests.md) | mean shear vs PSF (incl. 4th order), photometry, survey properties, shape, position; cluster control |
 | [histograms.md](histograms.md) | 1-D and 2-D distributions under the default selection |
 
 ## Changes from v0
@@ -22,7 +23,7 @@ needs the xlens `MergePipe.shape_weight_target` option (2026-12-28).
 | dereddening | none | `a_lsst_{r,i,z}` columns; cuts on dereddened mags |
 | band-combined S/N | none | `fpfs1_s2n`, `fpfs1_ds2n_dg{1,2}` |
 | `<b>_n_inputs` | not in the wide merge | in the merge (cell index fixed) |
-| weight | `wsel` | `wsel` × w_opt (optimal shape weight, below) |
+| weight | `wsel` | `wsel`; shape columns × w_opt (optimal shape weight, below) |
 | RA ≈ 0 strip | missing | included |
 
 ## Collections
@@ -33,23 +34,47 @@ needs the xlens `MergePipe.shape_weight_target` option (2026-12-28).
 | merge systematics | `u/xiangchl/anacal-v1/merge_systematics` | 757 per-tract mean noise correlations |
 | measurement | `u/xiangchl/anacal-v1/measure` | 73,760 patch catalogs |
 | photo-z | `u/xiangchl/anacal-v1/photoz` | 73,760 patches (point estimates + p(z)) — FlexZBoost, riz gauss2, v0 model |
-| merge | `u/xiangchl/anacal-v1/merge` | 757 tracts × (catalog, p(z) `qp.Ensemble`), **137.07 M objects**, 254 columns, 824 GB |
+| merge | `u/xiangchl/anacal-v1/merge` | 757 tracts × (catalog, p(z) `qp.Ensemble`), **137.07 M objects**, 254 columns, 881 GB |
 | diagnostics2 | `u/xiangchl/anacal-v1/diagnostics2` | 757 × (meanshear, hist) — [null tests](null_tests.md), [histograms](histograms.md) |
 
 Deep fields (43 tracts) are measured and shape-merged
 (`u/xiangchl/anacal-v1/deep_fields/merge_shape`) but have no photo-z or
-diagnostics yet. No v1 image simulation yet.
+diagnostics yet. The v1 image simulation is [below](#image-simulation-flagship).
 
 Pipelines in `pipelines/`: each `bps_*.yaml` runs an `anacal_*.yaml`;
 `cmd_*.sh` record the submits; `run_diagnostics2.sh` runs bin ranges →
 diagnostics2 → export → plots → footprint maps.
 
+## Image simulation (Flagship)
+
+Flagship galaxies (per-patch truth, 30″ buffer) drawn with the real cell
+PSF and the tract-averaged noise correlation (for the noise, the variances
+and the renoising), r/i/z, and measured as the data
+(`anacal_sim_measure_flagship.yaml`). Merged as the data: w_opt in the wide
+shapes, none in the deep ones (as `deep_fields/merge_shape`). The compare
+applies the default selection to both; only the data are dereddened (the
+sim has no dust), and not in the deep fields, whose merge has no extinction columns.
+
+| stage | wide | deep | status |
+|---|---|---|---|
+| measure | `u/xiangchl/anacal-v1/sim_flagship` (73,935 patches) | `u/xiangchl/anacal-v1/deep_fields/sim_flagship` (3,576) | queued 2026-12-29 |
+| merge | `u/xiangchl/anacal-v1/sim_flagship_merged` | `u/xiangchl/anacal-v1/deep_fields/sim_flagship_merged` | not run |
+| compare with data | `u/xiangchl/anacal-v1/sim_obs_compare` | `u/xiangchl/anacal-v1/deep_fields/sim_obs_compare` | not run |
+
+Needs xlens `c109465` or later (MeasureCoaddsPipe reads
+`deep_coadd_systematics_noisecorr_6bands_tractavg`).
+
 ## Shape catalog
 
-Same columns as [v0](../dp2-v0/README.md#shape-catalog), plus:
+Same columns as [v0](../dp2-v0/README.md#shape-catalog), with the shape and
+weight columns as below, plus the new ones:
 
 | column | meaning |
 |---|---|
+| `fpfs1_e{1,2}` | shape **× w_opt** (below) |
+| `fpfs1_de{i}_dg{j}` | response of the w_opt-weighted shape: w_opt ∂ε/∂g + ε ∂w_opt/∂g |
+| `esq`, `desq_dg{1,2}` | unweighted \|ε\|² (f2 is defined on it) and its response |
+| `wsel`, `dwsel_dg{1,2}` | detection weight and response, as in v0 (no w_opt) |
 | `fpfs1_s2n`, `fpfs1_ds2n_dg{1,2}` | band-combined FPFS S/N and its response |
 | `a_lsst_{r,i,z}` | Galactic extinction [mag]; subtract from `*_mag_gauss2` |
 | `zmode/zbest/z025/…` × `_0/_1p/_1m/_2p/_2m` | FlexZBoost point estimates, 5 shear versions |
@@ -57,18 +82,19 @@ Same columns as [v0](../dp2-v0/README.md#shape-catalog), plus:
 
 ## Optimal weight
 
-`wsel` already includes w_opt = f1(`fpfs1_s2n`) · f2(`esq`), with
+The shape columns already include w_opt = f1(`fpfs1_s2n`) · f2(`esq`), with
 f1 = A (s/50)^β / (1 + (s₀/s)^α) and f2 = exp(−esq / esq_scale),
 parameters [A, α, s₀, β, esq_scale] = [2.0729, 1.5216, 20.037, −0.0018244,
-0.048917] fitted on the wide merge. `dwsel_dg` carries its response
-(`dwsel_dg ← dwsel_dg · w_opt + wsel · dw_opt/dg`); the shape columns are
-unweighted. **Do not apply w_opt again downstream.**
+0.048917] fitted on the wide merge: `fpfs1_e ← w_opt · ε` and
+`fpfs1_de_dg ← w_opt · ∂ε/∂g + ε · ∂w_opt/∂g`. `wsel` and `esq` are not
+weighted. **Do not apply w_opt again downstream.**
 
 ## Per-object shear
 
-As in [v0](../dp2-v0/README.md#per-object-shear): e = w ε,
-R = w ∂ε/∂g + ε ∂w/∂g, g = e / ⟨R⟩ with the ensemble mean. The response of
-the hard cuts below is **not** included.
+As in [v0](../dp2-v0/README.md#per-object-shear), with ε = `fpfs1_e`
+(w_opt included) and w = `wsel`: e = w ε, R = w ∂ε/∂g + ε ∂w/∂g,
+g = e / ⟨R⟩ with the ensemble mean. The response of the hard cuts below is
+**not** included.
 
 ## Selection (diagnostics2)
 
@@ -97,7 +123,7 @@ Each version under its own current diagnostics2 selection, all tracts;
 | | tracts | N | σ | N / σ² |
 |---|---|---|---|---|
 | v0 (`wsel`) | 820 | 20.73 M | 0.346 ± 0.003 | 1.73 × 10⁸ |
-| v1 (`wsel` × w_opt) | 757 | 20.43 M | 0.290 ± 0.001 | 2.43 × 10⁸ (×1.40) |
+| v1 (`wsel`, w_opt) | 757 | 20.43 M | 0.290 ± 0.001 | 2.43 × 10⁸ (×1.40) |
 
 ## Footprint
 
@@ -108,7 +134,8 @@ applied yet.
 
 ![galaxy number density](./figures2/footprint/ngal_cut.png)
 
-Whole merged catalog, and the mean shape response ∂ε/∂g under the selection:
+Whole merged catalog, and the mean unweighted shape response ∂ε/∂g (w_opt
+divided out) under the selection:
 
 ![galaxy number density, all](./figures2/footprint/ngal_all.png)
 ![mean shape response](./figures2/footprint/response_cut.png)

@@ -1,0 +1,46 @@
+# DP2 AnaCal v1, 43 DEEP-field tracts: Flagship image simulation + v1 measurement (same pipeline as wide)
+#   source ~/setup/setup_lsst_dp2.bash
+#   cd /global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v1/pipelines
+#   nohup bps submit bps_sim_measure_flagship_deep_fields.yaml > ../logs/bps_sim_measure_flagship_deep_fields.log 2>&1 &
+# ~3,576 patches at ~6.5 node-s/patch (tract-6107 test) -> ~7 node-h; 8 nodes < 1 h.
+# m3058, qos holiday (-> holiday_cpu; half price, low priority, until 2027-01-04).
+
+pipelineYaml: "/global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v1/pipelines/anacal_sim_measure_flagship.yaml"
+
+payload:
+  payloadName: dp2_anacal_v1_sim_flagship_deep_fields
+  butlerConfig: dp2
+  # merge_systematics supplies the tract-averaged noise correlation (used for
+  # the sim noise, variances and renoising); the systematics chain flattens
+  # in dp2 (skymaps), so dp2 is not
+  # listed; flagship_truth_patch_30as supplies the per-patch truth (a patch
+  # without it falls back to random sampling, so it must be listed)
+  inCollection: "u/xiangchl/dp2/mock/flagship_truth_patch_30as,u/xiangchl/anacal-v1/deep_fields/merge_systematics,u/xiangchl/anacal-v1/systematics_deep_fields"
+  output: "u/xiangchl/anacal-v1/deep_fields/sim_flagship"
+  dataQuery: "skymap = 'lsst_cells_v2' AND tract IN (2078,2079,2080,2233,2234,2235,2236,2237,2393,2394,2395,2396,2397,2558,2559,2560,2561,2562,2729,2730,4636,4637,4638,4847,4848,4849,4850,5062,5063,5064,5279,5280,5281,9569,9570,9571,9572,9812,9813,9814,10054,10055,10056)"
+
+numberOfRetries: 1
+requestMemory: 8000
+# To RESUME after a timeout:
+# extraQgraphOptions: "--skip-existing-in u/xiangchl/anacal-v1/deep_fields/sim_flagship"
+
+wmsServiceClass: lsst.ctrl.bps.parsl.ParslService
+computeSite: perlmutter
+
+parsl:
+  log_level: WARN
+
+site:
+  perlmutter:
+    class: lsst.ctrl.bps.parsl.sites.Slurm
+    nodes: 8
+    cores_per_node: 64
+    walltime: "02:00:00"
+    qos: holiday
+    constraint: cpu
+    account: m3058
+    exclusive: true
+    commandPrefix: "source /global/u2/x/xiangchl/setup/setup_lsst_dp2.bash; export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1;"
+    scheduler_options: |
+      #SBATCH --module=cvmfs
+    monitorEnable: false

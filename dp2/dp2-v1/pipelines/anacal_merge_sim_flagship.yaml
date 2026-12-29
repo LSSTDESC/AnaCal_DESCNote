@@ -1,0 +1,19 @@
+description: >
+  DP2 AnaCal v1: merge the per-patch Flagship SIM catalogs into one per tract
+  -> sim_flagship_anacal_merged. Same shape merge as anacal_merge.yaml (band
+  weights, WCS correction, w_opt applied to the shape columns with the same
+  parameters); do_flexzboost off because the sim has no photo-z.
+
+tasks:
+  mergePatches:
+    class: xlens.processor.merge.MergePipe
+    config:
+      connections.inputName: "sim_flagship"
+      bands: ["lsst_r", "lsst_i", "lsst_z"]
+      band_weights: [0.2735, 0.5373, 0.1892]
+      fpfs_prefix: "fpfs1_"
+      do_wcs_correction: true
+      do_flexzboost: false
+      # w_opt [amp, alpha, snr0, beta, esq_scale] from the v1 data fit
+      shape_weight_params: [2.0729, 1.5216, 20.037, -0.0018244, 0.048917]
+      shape_weight_target: "shape"
