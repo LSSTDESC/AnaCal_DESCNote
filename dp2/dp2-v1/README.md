@@ -37,6 +37,12 @@ tract-averaged noise correlation in the sims and the histogram w_opt option).
 | merge | `u/xiangchl/anacal-v1/merge` | 757 tracts × (catalog, p(z) `qp.Ensemble`), **137.07 M objects**, 254 columns, 881 GB |
 | diagnostics2 | `u/xiangchl/anacal-v1/diagnostics2` | 757 × (meanshear, hist) — [null tests](null_tests.md), [histograms](histograms.md) |
 
+Storage: repo `dp2` (`/global/cfs/cdirs/lsst/production/gen3/rubin/DP2/repo`);
+the files of every collection above, and of the deep-field ones, are on CFS
+in `/global/cfs/cdirs/desc-wl/projects/anacal/DP2/dp2-repo/anacal-v1/`
+(symlinked from the user area `u/xiangchl/anacal-v1/` on pscratch). The
+simulations stay on pscratch until they are finished.
+
 Deep fields (43 tracts) are measured and shape-merged
 (`u/xiangchl/anacal-v1/deep_fields/merge_shape`) but have no photo-z or
 diagnostics yet. The v1 image simulation is [below](#image-simulation-flagship).
