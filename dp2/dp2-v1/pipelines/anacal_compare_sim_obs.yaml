@@ -1,11 +1,11 @@
 description: >
   DP2 AnaCal v1: 1-D / 2-D histograms of the Flagship SIM vs the observed
   merged catalogs per tract -> sim_obs_hist_stats, under the v1 DEFAULT
-  selection (identical cuts to anacal_diagnostics2.yaml). Both merges carry
-  w_opt in fpfs1_e / fpfs1_de_dg; catalog_shape_weight_params declares it and
-  hist_shape_weighted false divides it out, so the shape / response
-  histograms are of the unweighted shape (as the deep compare and
-  diagnostics2). The observed magnitudes are dereddened; the sim is drawn
+  selection (identical cuts to anacal_diagnostics2.yaml). In both merges
+  fpfs1_e / fpfs1_de_dg are the optimal FPFS shape e = w_opt * eps;
+  catalog_shape_weight_params declares w_opt and hist_shape_weighted false
+  divides it out, so the shape / response histograms are of the FPFS
+  ellipticity eps (as the deep compare and diagnostics2). The observed magnitudes are dereddened; the sim is drawn
   without Galactic dust, so it is not.
 
 tasks:
@@ -28,8 +28,8 @@ tasks:
       trace_min: 0.15
       psf_fwhm_max: 0.0
 
-      # w_opt already in both merges' shape columns; histogram the
-      # unweighted shape
+      # both merges store the optimal FPFS shape; histogram the FPFS
+      # ellipticity eps (w_opt divided out)
       catalog_shape_weight_params: [2.0729, 1.5216, 20.037, -0.0018244, 0.048917]
       hist_shape_weighted: false
 

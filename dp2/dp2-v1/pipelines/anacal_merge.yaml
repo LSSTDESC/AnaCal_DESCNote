@@ -21,15 +21,17 @@ description: >
   bins); the grid is linspace(0, pz_zmax, nz) with nz taken from the pdf
   width, so the qp xvals reproduce the photo-z grid exactly.
 
-  The optimal shape weight w_opt = f1(fpfs1_s2n) f2(esq) is applied to the
-  shape (2026-12-29; was folded into wsel on 2026-12-28): fpfs1_e_i <- w_opt
-  * e_i and fpfs1_de_i/dg_j <- w_opt * de_i/dg_j + dw_opt/dg_j * e_i; wsel,
-  dwsel/dg and esq (unweighted |e|^2) are unchanged.  The weighted shear
-  sum(wsel e) / sum(wsel de/dg + dwsel/dg e) is identical to the wsel option.
+  fpfs1_e stores the optimal FPFS shape e = w_opt * eps, with eps the FPFS
+  ellipticity and w_opt = f1(fpfs1_s2n) f2(esq) (2026-12-29; on 2026-12-28
+  w_opt was folded into wsel instead): fpfs1_e_i <- w_opt * eps_i and
+  fpfs1_de_i/dg_j <- w_opt * deps_i/dg_j + dw_opt/dg_j * eps_i; the
+  detection/selection weight wsel, dwsel/dg and esq (|eps|^2) are unchanged.
+  The mean shear sum(wsel e) / sum(wsel de/dg + dwsel/dg e) is identical to
+  the wsel option.
   Parameters fitted on the wide merge (150 tracts, half held out) with
   |PSF e| < 0.10, |PSF e4| < 0.02 and colour |r-i|, |i-z| < 2: held-out
   sigma_e 0.3345 -> 0.2912, N_eff x1.32.  Downstream summaries must NOT
-  apply shape_weight_params again.
+  apply shape_weight_params again (w_opt would enter twice).
 
 tasks:
   mergePatches:
@@ -44,6 +46,6 @@ tasks:
       do_wcs_correction: true
       do_flexzboost: true
       pz_zmax: 6.0
-      # w_opt [amp, alpha, snr0, beta, esq_scale], applied to the shape
+      # w_opt [amp, alpha, snr0, beta, esq_scale] of the optimal FPFS shape
       shape_weight_params: [2.0729, 1.5216, 20.037, -0.0018244, 0.048917]
       shape_weight_target: "shape"

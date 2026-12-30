@@ -1,8 +1,8 @@
 description: >
   DP2 AnaCal v1: merge the per-patch Flagship SIM catalogs into one per tract
   -> sim_flagship_anacal_merged. Same shape merge as anacal_merge.yaml (band
-  weights, WCS correction, w_opt applied to the shape columns with the same
-  parameters); do_flexzboost off because the sim has no photo-z.
+  weights, WCS correction, optimal FPFS shape e = w_opt * eps with the same
+  w_opt parameters); do_flexzboost off because the sim has no photo-z.
 
 tasks:
   mergePatches:

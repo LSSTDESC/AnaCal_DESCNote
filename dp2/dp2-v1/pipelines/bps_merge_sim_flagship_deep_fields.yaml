@@ -1,4 +1,4 @@
-# DP2 AnaCal v1, 43 DEEP-field tracts: merge the per-patch Flagship SIM catalogs (no w_opt, as deep_fields/merge_shape)
+# DP2 AnaCal v1, 43 DEEP-field tracts: merge the per-patch Flagship SIM catalogs (no optimal FPFS shape, as deep_fields/merge_shape)
 #   source ~/setup/setup_lsst_dp2.bash
 #   cd /global/cfs/cdirs/desc-wl/projects/anacal/DP2/DP2-v1/pipelines
 #   nohup bps submit bps_merge_sim_flagship_deep_fields.yaml > ../logs/bps_merge_sim_flagship_deep_fields.log 2>&1 &

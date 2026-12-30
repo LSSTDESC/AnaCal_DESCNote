@@ -6,7 +6,8 @@ wide field: **757 tracts** (`|b_gal| > 20`, list in
 
 Software: **AnaCal 0.8.6** (commit `02d1769`), **xlens 0.8.6** (commit
 `c109465`, "dp2 version 1"; includes `MergePipe.shape_weight_target`, the
-tract-averaged noise correlation in the sims and the histogram w_opt option).
+tract-averaged noise correlation in the sims and the histogram option for the
+optimal FPFS shape).
 
 | document | contents |
 |---|---|
@@ -23,7 +24,7 @@ tract-averaged noise correlation in the sims and the histogram w_opt option).
 | dereddening | none | `a_lsst_{r,i,z}` columns; cuts on dereddened mags |
 | band-combined S/N | none | `fpfs1_s2n`, `fpfs1_ds2n_dg{1,2}` |
 | `<b>_n_inputs` | not in the wide merge | in the merge (cell index fixed) |
-| weight | `wsel` | `wsel`; shape columns × w_opt (optimal shape weight, below) |
+| shape | FPFS ellipticity ε | optimal FPFS shape e = w_opt ε (below) |
 | RA ≈ 0 strip | missing | included |
 
 ## Collections
@@ -56,8 +57,8 @@ diagnostics2 → export → plots → footprint maps.
 Flagship galaxies (per-patch truth, 30″ buffer) drawn with the real cell
 PSF and the tract-averaged noise correlation (for the noise, the variances
 and the renoising), r/i/z, and measured as the data
-(`anacal_sim_measure_flagship.yaml`). Merged as the data: w_opt in the wide
-shapes, none in the deep ones (as `deep_fields/merge_shape`). The compare
+(`anacal_sim_measure_flagship.yaml`). Merged as the data: the optimal FPFS
+shape in the wide merge, plain ε in the deep one (as `deep_fields/merge_shape`). The compare
 applies the default selection to both; only the data are dereddened (the
 sim has no dust), and not in the deep fields, whose merge has no extinction columns.
 
@@ -72,34 +73,35 @@ Needs xlens `c109465` or later (MeasureCoaddsPipe reads
 
 ## Shape catalog
 
-Same columns as [v0](../dp2-v0/README.md#shape-catalog), with the shape and
-weight columns as below, plus the new ones:
+Same columns as [v0](../dp2-v0/README.md#shape-catalog), with the shape
+columns as below, plus the new ones:
 
 | column | meaning |
 |---|---|
-| `fpfs1_e{1,2}` | shape **× w_opt** (below) |
-| `fpfs1_de{i}_dg{j}` | response of the w_opt-weighted shape: w_opt ∂ε/∂g + ε ∂w_opt/∂g |
-| `esq`, `desq_dg{1,2}` | unweighted \|ε\|² (f2 is defined on it) and its response |
-| `wsel`, `dwsel_dg{1,2}` | detection weight and response, as in v0 (no w_opt) |
+| `fpfs1_e{1,2}` | **optimal FPFS shape** e = w_opt ε (below) |
+| `fpfs1_de{i}_dg{j}` | its response ∂e/∂g = w_opt ∂ε/∂g + ε ∂w_opt/∂g |
+| `esq`, `desq_dg{1,2}` | \|ε\|² of the FPFS ellipticity (input to w_opt) and its response |
+| `wsel`, `dwsel_dg{1,2}` | detection/selection weight and its response, as in v0 |
 | `fpfs1_s2n`, `fpfs1_ds2n_dg{1,2}` | band-combined FPFS S/N and its response |
 | `a_lsst_{r,i,z}` | Galactic extinction [mag]; subtract from `*_mag_gauss2` |
 | `zmode/zbest/z025/…` × `_0/_1p/_1m/_2p/_2m` | FlexZBoost point estimates, 5 shear versions |
 | `<b>_n_inputs` | per-band visit count |
 
-## Optimal weight
+## Optimal FPFS shape
 
-The shape columns already include w_opt = f1(`fpfs1_s2n`) · f2(`esq`), with
+We define the optimal FPFS shape as e = w_opt ε, where ε is the FPFS
+ellipticity and w_opt = f1(`fpfs1_s2n`) · f2(`esq`), with
 f1 = A (s/50)^β / (1 + (s₀/s)^α) and f2 = exp(−esq / esq_scale),
 parameters [A, α, s₀, β, esq_scale] = [2.0729, 1.5216, 20.037, −0.0018244,
-0.048917] fitted on the wide merge: `fpfs1_e ← w_opt · ε` and
-`fpfs1_de_dg ← w_opt · ∂ε/∂g + ε · ∂w_opt/∂g`. `wsel` and `esq` are not
-weighted. **Do not apply w_opt again downstream.**
+0.048917] fitted on the wide merge. `fpfs1_e` stores e and `fpfs1_de_dg`
+its response w_opt ∂ε/∂g + ε ∂w_opt/∂g; `esq` stays |ε|² and `wsel` is
+unchanged. **Use `fpfs1_e` as is; do not multiply by w_opt again.**
 
 ## Per-object shear
 
-As in [v0](../dp2-v0/README.md#per-object-shear), with ε = `fpfs1_e`
-(w_opt included) and w = `wsel`: e = w ε, R = w ∂ε/∂g + ε ∂w/∂g,
-g = e / ⟨R⟩ with the ensemble mean. The response of the hard cuts below is
+As in [v0](../dp2-v0/README.md#per-object-shear), with the optimal FPFS
+shape e = `fpfs1_e` in place of ε and w = `wsel`: R = w ∂e/∂g + e ∂w/∂g,
+g = w e / ⟨R⟩ with the ensemble mean. The response of the hard cuts below is
 **not** included.
 
 ## Selection (diagnostics2)
@@ -117,19 +119,20 @@ g = e / ⟨R⟩ with the ensemble mean. The response of the hard cuts below is
 | flux error | `flux_gauss2_err` < 200 (r) / 270 (i) / 600 (z) nJy | 89.31% / 82.95% / 93.56% |
 | | **all combined** | **14.90%** (20.43 M of 137.07 M) |
 
-No |ε| cut: f2 already down-weights large |ε|. The S/N < 800 cut removes
+No |ε| cut: f2 already suppresses large |ε| in the optimal shape. The S/N < 800 cut removes
 stars, bright galaxies and blends: 0.12% of the merged catalog, 0.5% of
 the sample passing the other cuts, carrying ⟨γ⟩ ≈ (−0.005, +0.007).
 
 ## Number and shape noise vs v0
 
 Each version under its own current diagnostics2 selection, all tracts;
-σ = std(w ε)/⟨R⟩ per component, averaged over the two; jackknife over tracts.
+σ = std(w e)/⟨R⟩ per component (e = ε in v0, the optimal FPFS shape in v1),
+averaged over the two; jackknife over tracts.
 
 | | tracts | N | σ | N / σ² |
 |---|---|---|---|---|
-| v0 (`wsel`) | 820 | 20.73 M | 0.346 ± 0.003 | 1.73 × 10⁸ |
-| v1 (`wsel`, w_opt) | 757 | 20.43 M | 0.290 ± 0.001 | 2.43 × 10⁸ (×1.40) |
+| v0 (ε) | 820 | 20.73 M | 0.346 ± 0.003 | 1.73 × 10⁸ |
+| v1 (optimal FPFS shape) | 757 | 20.43 M | 0.290 ± 0.001 | 2.43 × 10⁸ (×1.40) |
 
 ## Footprint
 
@@ -140,8 +143,8 @@ applied yet.
 
 ![galaxy number density](./figures2/footprint/ngal_cut.png)
 
-Whole merged catalog, and the mean unweighted shape response ∂ε/∂g (w_opt
-divided out) under the selection:
+Whole merged catalog, and the mean response ∂ε/∂g of the FPFS ellipticity
+(w_opt divided out of the optimal shape) under the selection:
 
 ![galaxy number density, all](./figures2/footprint/ngal_all.png)
 ![mean shape response](./figures2/footprint/response_cut.png)

@@ -2,7 +2,7 @@
 # DP2 v1 cluster lensing (positive control), as v0 (DP2/scripts/submit_cluster.sh):
 # 49 SZ/X-ray clusters, M200m > 4e14, 0.08 < z < 0.20; sources = v1 wide
 # merge under the diagnostics2 default selection (ShearStatsPipe from
-# anacal_diagnostics2.yaml); shapes already carry w_opt; no extra GAIA mask
+# anacal_diagnostics2.yaml); fpfs1_e is already the optimal FPFS shape; no extra GAIA mask
 # (v1 images are GAIA-masked). Then collect (bootstrap) and plot:
 #
 #   sbatch submit_cluster_v1.sh

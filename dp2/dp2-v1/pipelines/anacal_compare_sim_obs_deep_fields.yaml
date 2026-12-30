@@ -3,7 +3,7 @@ description: >
   SIM vs the observed shape merge (deep_fields/merge_shape) per tract ->
   sim_obs_hist_stats, under the v1 default cuts (anacal_diagnostics2.yaml)
   EXCEPT deredden false: the deep data merge has no photo-z, so no a_lsst_*
-  columns. Neither merge carries w_opt.
+  columns. Neither merge has the optimal FPFS shape (fpfs1_e = eps).
 
 tasks:
   compareSimObs:
