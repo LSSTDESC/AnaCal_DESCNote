@@ -41,8 +41,9 @@ optimal FPFS shape).
 Storage: repo `dp2` (`/global/cfs/cdirs/lsst/production/gen3/rubin/DP2/repo`);
 the files of every collection above, and of the deep-field ones, are on CFS
 in `/global/cfs/cdirs/desc-wl/projects/anacal/DP2/dp2-repo/anacal-v1/`
-(symlinked from the user area `u/xiangchl/anacal-v1/` on pscratch). The
-simulations stay on pscratch until they are finished.
+(symlinked from the user area `u/xiangchl/anacal-v1/` on pscratch). So are
+the deep-field simulations; the wide simulation stays on pscratch until it is
+finished.
 
 Deep fields (43 tracts) are measured and shape-merged
 (`u/xiangchl/anacal-v1/deep_fields/merge_shape`) but have no photo-z or
@@ -64,12 +65,34 @@ sim has no dust), and not in the deep fields, whose merge has no extinction colu
 
 | stage | wide | deep | status |
 |---|---|---|---|
-| measure | `u/xiangchl/anacal-v1/sim_flagship` (73,935 patches) | `u/xiangchl/anacal-v1/deep_fields/sim_flagship` (3,576) | queued 2026-12-29 |
-| merge | `u/xiangchl/anacal-v1/sim_flagship_merged` | `u/xiangchl/anacal-v1/deep_fields/sim_flagship_merged` | not run |
-| compare with data | `u/xiangchl/anacal-v1/sim_obs_compare` | `u/xiangchl/anacal-v1/deep_fields/sim_obs_compare` | not run |
+| measure | `u/xiangchl/anacal-v1/sim_flagship` (73,935 patches) | `u/xiangchl/anacal-v1/deep_fields/sim_flagship` (3,497 of 3,576 patches) | wide queued; deep done 2026-12-30 |
+| merge | `u/xiangchl/anacal-v1/sim_flagship_merged` | `u/xiangchl/anacal-v1/deep_fields/sim_flagship_merged` (43 tracts) | wide not run; deep done |
+| compare with data | `u/xiangchl/anacal-v1/sim_obs_compare` | `u/xiangchl/anacal-v1/deep_fields/sim_obs_compare` (43 tracts) | wide not run; deep done |
 
 Needs xlens `c109465` or later (MeasureCoaddsPipe reads
-`deep_coadd_systematics_noisecorr_6bands_tractavg`).
+`deep_coadd_systematics_noisecorr_6bands_tractavg`). The 79 missing deep
+patches are tract edges (`Not enough valid pixels for noise estimation`); the
+sim covers 3,457 of the 3,458 measured deep data patches.
+
+### Deep fields: sim vs obs
+
+43 tracts, default selection; obs solid, sim dashed. Means from the summed
+histograms; plots by `DP2/scripts/plot_sim_obs.py`.
+
+| quantity | sim | obs |
+|---|---|---|
+| resolution | 0.495 | 0.493 |
+| shear response | 0.368 | 0.378 |
+| r / i / z mag (gauss2) | 23.29 / 22.76 / 22.46 | 23.39 / 22.87 / 22.60 |
+| \|e₁\| / \|e₂\| (= ε) | 0.077 / 0.078 | 0.080 / 0.081 |
+| i S/N | 56.8 | 62.1 |
+| selected objects | 1.169 M | 1.202 M |
+
+![1-D distributions](./figures2_sim_deep/hist1d_all.png)
+![magnitude vs resolution](./figures2_sim_deep/corner_mag_resolution.png)
+![magnitude vs response](./figures2_sim_deep/corner_mag_response.png)
+![colour-magnitude, r−i](./figures2_sim_deep/corner_cmd_i_rmi.png)
+![colour-magnitude, i−z](./figures2_sim_deep/corner_cmd_i_imz.png)
 
 ## Shape catalog
 
